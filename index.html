@@ -226,6 +226,12 @@ table.xt{border-collapse:separate;border-spacing:0;width:max-content;min-width:1
 .xchk{display:flex;align-items:center;gap:12px;margin:0;min-height:0}.xchk input{width:22px;height:22px;accent-color:#4f46e5;flex:none}
 .namebtn{border:0;background:none;font:inherit;font-weight:700;color:#1e293b;padding:0;text-align:start;cursor:pointer}
 </style>
+<style id="v32c">
+.gapick{border:1.5px solid var(--line);border-radius:14px;padding:6px 14px;max-height:340px;overflow:auto;margin-top:6px}
+.garow{padding:6px 0;border-bottom:1px solid var(--line)}.garow:last-child{border-bottom:0}
+.garow .gnum{margin:2px 0 10px 0;min-height:44px}
+.garow small{font-size:.8rem}
+</style>
 <div id="page"></div>
 <nav id="nav" aria-label="ניווט ראשי"></nav>
 <div id="sheet" hidden></div>
@@ -1369,6 +1375,25 @@ ACT.col32=id=>{v31cols.has(id)?v31cols.delete(id):v31cols.add(id);render()};
 ACT['v-prof']=id=>{UI.tab='soldiers';UI.sid=id;UI.cmts=false;render();toTop()};
 /* task form: drop empty heading */
 const taskHtml32=SHEETS.task.html;SHEETS.task.html=d=>{let h=taskHtml32(d);if(!h.includes('data-f="gate:'))h=h.replace('<h3>מדדים נוספים הקובעים מעבר</h3>','');return h};
+
+/* ---- logistics: add one equipment item and assign it to many soldiers (each with its own number) ---- */
+const vgear32=vgear;vgear=function(){const h=vgear32();return U32.gsid&&S.soldiers[U32.gsid]?h:h+'<button class="btn primary fab" data-act="g-assign">+ ציוד</button>'};
+ACT['g-assign']=()=>{if(v3write())openSheet('gassign',{name:'',num:'',status:'ok',sel:{},touched:{}})};
+const gGroups32=()=>{const all=Object.values(S.soldiers);return [['all','כולם',all.map(s=>s.id),'#4f46e5'],['cmd','מפקדים',all.filter(s=>s.isCommander).map(s=>s.id),'#f59e0b'],...sqs32().map(q=>['q'+q.id,q.name,all.filter(s=>s.squadId===q.id).map(s=>s.id),colIn32(q.id,'squads')])]};
+SHEETS.gassign={html:d=>{const sel=d.sel,n=Object.keys(sel).length;
+  return `<h2>הוספת ציוד לחיילים</h2><label class="f">שם הציוד <span class="req">*</span></label><input data-f="name" value="${esc(d.name)}" placeholder="לדוגמה: אפוד קרמי">
+  <label class="f">מספר ציוד לכולם <span class="muted">(אפשר לשנות לכל חייל בנפרד למטה)</span></label><input data-f="num" dir="ltr" value="${esc(d.num||'')}" placeholder="מספר אחד שיוזן לכל הנבחרים">
+  <label class="f">סטטוס התחלתי</label><div class="seg">${Object.entries(ST32).map(([k,[nm,c]])=>`<button data-act="g-set" data-id="${k}" aria-pressed="${d.status===k}" style="--c:${c}">${nm}</button>`).join('')}</div>
+  <label class="f">למי להקצות <span class="req">*</span> <span class="muted">(${n} נבחרו)</span></label><p class="small muted" style="margin-bottom:10px">לחיצה על קבוצה מסמנת את כולם · לחיצה נוספת מסירה אותם</p>
+  <div class="fchips wrapchips">${gGroups32().map(([k,nm,ids,c])=>`<button data-act="ga-grp" data-id="${k}" aria-pressed="${ids.length>0&&ids.every(i=>i in sel)}" style="--c:${c}">${esc(nm)} (${ids.length})</button>`).join('')}</div>
+  <div class="gapick">${Object.values(S.soldiers).sort(byName).map(s=>`<div class="garow"><label class="chk"><input type="checkbox" data-ga="${s.id}" ${s.id in sel?'checked':''}><span>${esc(s.fullName)} ${cmd32(s)}<small class="muted"> · ${esc(squadName(s.squadId))}</small></span></label>${s.id in sel?`<input class="gnum" data-gn="${s.id}" value="${esc(sel[s.id])}" placeholder="מספר ציוד" dir="ltr">`:''}</div>`).join('')}</div>
+  <div class="actions"><button class="btn primary" data-act="sheet-save">שמירה</button><button class="btn ghost" data-act="sheet-close">ביטול</button></div>`},
+  save:d=>{const ids=Object.keys(d.sel);if(!d.name.trim()){toast('יש לכתוב שם ציוד');return false}if(!ids.length){toast('יש לבחור לפחות חייל אחד');return false}if(!v3write()){toast('אין הרשאה');return false}
+    ids.forEach(id=>{const s=clone(S.soldiers[id]);s.items=items32(s).map(x=>({...x,notes:[...(x.notes||[])]}));s.items.push({id:uid(),name:d.name.trim(),num:String(d.sel[id]||'').trim(),status:d.status,notes:[]});put('soldiers',s,true)});toast('הציוד נוסף ל־'+ids.length+' חיילים');return true}};
+ACT['ga-grp']=k=>{const g=gGroups32().find(x=>x[0]===k);if(!g)return;const sel=SH.d.sel,full=g[2].every(i=>i in sel);g[2].forEach(i=>{if(full)delete sel[i];else if(!(i in sel))sel[i]=SH.d.num||''});drawSheet()};
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ga&&SH&&SH.kind==='gassign'){if(t.checked){if(!(t.dataset.ga in SH.d.sel))SH.d.sel[t.dataset.ga]=SH.d.num||''}else delete SH.d.sel[t.dataset.ga];drawSheet()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.gn&&SH&&SH.kind==='gassign'){SH.d.sel[t.dataset.gn]=t.value;(SH.d.touched=SH.d.touched||{})[t.dataset.gn]=1}
+  if(t.dataset&&t.dataset.f==='num'&&SH&&SH.kind==='gassign'){const d=SH.d;d.num=t.value;Object.keys(d.sel).forEach(id=>{if(!(d.touched||{})[id]){d.sel[id]=t.value;const el=document.querySelector('[data-gn="'+id+'"]');if(el)el.value=t.value}})}});
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
