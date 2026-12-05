@@ -6,7 +6,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0}.vsticky td:first-child,.vsticky th:first-child{position:sticky;right:0;background:var(--surface);z-index:1}.vsticky td{white-space:nowrap}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -317,7 +317,7 @@ function soldiersTab(){
 }
 function soldierRows(){
   const q=UI.q.trim(),f=UI.filter;
-  const list=Object.values(S.soldiers).sort(byName).filter(s=>(!q||s.fullName.includes(q))&&(f==='all'||(f==='on'&&s.onBase)||(f==='off'&&!s.onBase)||(f.startsWith('sq:')&&s.squadId===f.slice(3))));
+  const list=Object.values(S.soldiers).sort(v3sort).filter(s=>(!q||s.fullName.includes(q))&&(f==='all'||(f==='on'&&s.onBase)||(f==='off'&&!s.onBase)||(f.startsWith('sq:')&&s.squadId===f.slice(3))));
   if(!list.length)return `<div class="empty">לא נמצאו חיילים</div>`;
   return list.map(s=>`<button class="row" data-act="sold-open" data-id="${s.id}">${avatar(s)}<span class="grow"><span class="t">${dot(s.onBase)} ${esc(s.fullName)} ${s.isCommander?'<span class="chip">מפקד</span>':''}</span>${!s.onBase&&s.offReason?`<br><span class="muted small">${esc(s.offReason)}</span>`:''}</span><span class="chev">‹</span></button>`).join('');
 }
@@ -331,10 +331,10 @@ function profile(){
   <div class="card"><h2>פרטים</h2>
   ${[['מספר טלפון',s.phone],['מספר אישי',s.personalNo],['איש קשר לחירום',contactText(s)],['פרופיל',s.grade],['מטופל',treatmentText(s)],
      ['גיל',s.birthday?ageOf(s.birthday):''],['תאריך לידה',dMed(s.birthday)],['כיתה',squadName(s.squadId)],['מפקד אחראי',s.isCommander?'(מפקד)':cmd?cmd.fullName:''],['תאריך גיוס',dMed(s.enrollDate)],['דפ״ר',s.dapar]]
-   .map(([k,v])=>`<div class="kv"><span>${k}</span><span>${hasVal(v)?esc(v):'<span class="muted">לא הוזן</span>'}</span></div>`).join('')}</div>
+   .map(([k,v])=>`<div class="kv"><span>${k}</span><span>${hasVal(v)?esc(v):'<span class="muted">לא הוזן</span>'}</span></div>`).join('')}${customView(s,'soldier')}</div>
   <div class="bar"><button class="btn" data-act="sold-edit">עריכת פרופיל</button><button class="btn primary" data-act="toggle-cmts">${UI.cmts?'הסתרת הערות':'הערות'}</button></div>`;
   if(UI.cmts)h+=commentsBlock(s);
-  h+=customView(s,"soldier")+profileCats(s);
+  h+=profileCats(s);
   return h;
 }
 function profileCats(s){
@@ -729,7 +729,7 @@ function clearSample(){COLS.forEach(c=>Object.values(S[c]).filter(x=>x.sample).f
 
 /* ============ events ============ */
 const toTop=()=>window.scrollTo(0,0);
-const blankTask=day=>({id:null,name:'',categoryId:'',startDate:day,endDate:day,commanderId:'',soldierIds:Object.keys(S.soldiers),description:'',info:'',comments:'',resultType:'score',minScore:'',totalQuestions:'',repeat:'none',repeatDow:'',metricIds:[],display:'bars'});
+const blankTask=day=>({id:null,name:'',categoryId:'',startDate:day,endDate:day,commanderId:'',soldierIds:Object.values(S.soldiers).filter(s=>!s.isCommander).map(s=>s.id),description:'',info:'',comments:'',resultType:'score',minScore:'',totalQuestions:'',repeat:'none',repeatDow:'',metricIds:[],display:'bars'});
 const ACT={
   tab(id){UI.tab=id;UI.sid=null;UI.tid=null;UI.mcat=null;UI.mtid=null;UI.fromSid=null;render();toTop()},
   filter(id){UI.filter=id;render()},
@@ -832,7 +832,7 @@ function scoreText(t,v){return t.resultType==='time'?formatTime(v):nf.format(v)}
 function timeSettings(d){return `<label class="f">זמן מעבר (MM:SS / HH:MM:SS)</label><input data-f="timeLimit" inputmode="text" value="${esc(d.timeLimit??(hasVal(d.minScore)?formatTime(d.minScore):''))}"><label class="f">כיוון מעבר</label><select data-f="timeDirection"><option value="lower">זמן נמוך יותר</option><option value="higher" ${d.timeDirection==='higher'?'selected':''}>זמן גבוה יותר</option></select>`}
 function customDefs(k){return S.settings.customFields?.[k]||[]}
 function customValue(d,f){const v=d.custom?.[f.id];return typeof v==='boolean'?yn(v):v??''}
-function customMissing(d,k){return customDefs(k).filter(f=>f.required&&!hasVal(d.custom?.[f.id])).map(f=>f.name)}
+function customMissing(d,k){return []}
 function customInputs(d,k){return customDefs(k).map(f=>{const v=d.custom?.[f.id],a=`data-f="custom:${f.id}"`;return `<label class="f">${esc(f.name)}${f.required?' *':''}</label>`+(f.type==='bool'?`<select ${a}><option value="">–</option><option value="כן" ${v==='כן'?'selected':''}>כן</option><option value="לא" ${v==='לא'?'selected':''}>לא</option></select>`:f.type==='select'?`<select ${a}><option value="">–</option>${f.options.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input ${a} type="${f.type==='number'?'number':f.type==='date'?'date':'text'}" ${f.type==='number'?'inputmode="decimal"':''} value="${esc(v)}">`)}).join('')}
 function customView(d,k){return customDefs(k).map(f=>`<div class="kv"><span>${esc(f.name)}</span><span>${esc(customValue(d,f))}</span></div>`).join('')}
 function customEditor(k){return isAdmin()?`<button class="btn sm" data-act="custom-add" data-id="${k}">+ שדה מותאם</button>`+customDefs(k).map(f=>`<div class="kv"><span>${esc(f.name)}</span><button class="btn sm" data-act="custom-rename" data-id="${k}:${f.id}">שינוי שם</button></div>`).join(''):''}
@@ -887,6 +887,7 @@ async function fbBoot(){
     firebase.initializeApp(window.FIREBASE_CONFIG);
     fbDb=firebase.firestore();
     try{await fbDb.enablePersistence({synchronizeTabs:true})}catch(e){}
+    try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){toast("לא ניתן לשמור התחברות במכשיר")}
     firebase.auth().onAuthStateChanged(u=>{
       fbUser=u;
       if(u){hideSign();if(!fbStarted){fbStarted=true;startData(fbDb)}}else showSignIn();
@@ -918,7 +919,7 @@ ACT['fb-signout']=()=>ask('לצאת מהחשבון? הנתונים השמורי�
 const SECK='tracker-sec-v1';
 let SEC=null,unlocked=false,hiddenAt=0,LK={mode:'login',err:'',tmp:{}};
 const secLoad=()=>{try{return JSON.parse(localStorage.getItem(SECK))}catch(e){return null}};
-const secSave=()=>{try{localStorage.setItem(SECK,JSON.stringify(SEC))}catch(e){}};
+const secSave=()=>{try{localStorage.setItem(SECK,JSON.stringify(SEC));return !!localStorage.getItem(SECK)}catch(e){return false}};
 const b64=u8=>{let s='';u8.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function hashS(secret,saltB64){
@@ -965,7 +966,7 @@ async function lockAction(a){
     if(m==='recover'&&!(await checkS(normCode(v('lk-code')),SEC.rec))){LK.err='קוד השחזור שגוי';drawLock();return}
     if(!/^\d{4,6}$/.test(p1)){LK.err='הקוד חייב להיות 4 עד 6 ספרות';drawLock();return}
     if(p1!==p2){LK.err='הקודים אינם זהים';drawLock();return}
-    SEC=SEC||{};SEC.pin=await hashS(p1);const code=newCode();SEC.rec=await hashS(normCode(code));SEC.fails=0;SEC.until=0;if(m==='setup')SEC.bio=null;secSave();
+    SEC=SEC||{};SEC.pin=await hashS(p1);const code=newCode();SEC.rec=await hashS(normCode(code));SEC.fails=0;SEC.until=0;if(m==='setup')SEC.bio=null;if(!secSave()){LK.err='המכשיר אינו מאפשר שמירת קוד. בדקו הגדרות אחסון.';drawLock();return;}
     LK={mode:'code',err:'',tmp:{code}};drawLock();return;
   }
   if(m==='code'){if(!($('#lk-ack')||{}).checked){LK.err='יש לאשר שרשמתם את הקוד';drawLock();return}
@@ -1025,6 +1026,48 @@ ACT['sec-bio']=async()=>{
   try{SEC.bio=await bioEnroll();secSave();toast('טביעת האצבע הופעלה')}catch(e){toast('ההפעלה נכשלה')}render();
 };
 /*SA-END*/
+/* V3 extension: existing document collections retained */
+const v3sort=(a,b)=>Number(!!b.isCommander)-Number(!!a.isCommander)||byName(a,b);
+const v3write=()=>!!fbUser&&['itayas2006@gmail.com','yahliabitbol@gmail.com','eyalfi1105@gmail.com'].includes(fbUser.email);
+const v3={sq:'',sid:'',cat:'',from:'',to:'',field:'fullName',value:'',sel:new Set(),gear:'',status:''};
+const vbtn=(a,l,id='')=>`<button class="btn sm" data-act="${a}" data-id="${esc(id)}">${l}</button>`;
+const vopt=(arr,v)=>arr.map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('');
+const vsold=()=>Object.values(S.soldiers).filter(s=>!v3.sq||s.squadId===v3.sq).sort((a,b)=>squadName(a.squadId).localeCompare(squadName(b.squadId),'he')||v3sort(a,b));
+const vselect=(k,arr)=>`<select data-v3="${k}">${vopt(arr,v3[k])}</select>`;
+const vfilter=()=>vselect('sq',[['','כל הכיתות'],...Object.values(S.squads).sort(byName).map(s=>[s.id,s.name])]);
+const vfields=()=>[...FIELDS.filter(x=>!['emergency','commanderId'].includes(x[0])),...customDefs('soldier').map(f=>['custom:'+f.id,f.name])];
+const vget=(s,k)=>k.startsWith('custom:')?s.custom?.[k.slice(7)]??'':s[k]??'';
+function vset(s,k,v){const o=clone(s);if(k.startsWith('custom:')){o.custom={...o.custom,[k.slice(7)]:v}}else o[k]=v;put('soldiers',o,true)}
+function vtable(){const fs=vfields();return `<h1>טבלה מחלקתית</h1>${vfilter()}<label class="f">סינון לפי מדד</label>${vselect('field',fs)}<input data-v3="value" value="${esc(v3.value)}" placeholder="ערך לסינון (ריק = הכל)"><div class="bar">${vbtn('v-all','בחירת כולם')}${vbtn('v-bulk','עדכון נבחרים')}</div><div class="scroll"><table class="tbl vsticky"><tr><th>שם</th>${fs.filter(f=>f[0]!=='fullName').map(f=>`<th>${esc(f[1])}</th>`).join('')}</tr>${vsold().filter(s=>!v3.value||String(vget(s,v3.field)).includes(v3.value)).map(s=>`<tr><td><label><input type="checkbox" data-vsel="${s.id}" ${v3.sel.has(s.id)?'checked':''}>${esc(s.fullName)}</label></td>${fs.filter(f=>f[0]!=='fullName').map(([k])=>`<td>${vbtn('v-cell',esc(k==='squadId'?squadName(s[k]):vget(s,k))||'—',s.id+'|'+k)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+ACT['v-all']=()=>{v3.sel=new Set(vsold().filter(s=>!v3.value||String(vget(s,v3.field)).includes(v3.value)).map(s=>s.id));render()};
+ACT['v-cell']=id=>{if(!v3write())return;const [sid,k]=id.split('|');openSheet('vfield',{ids:[sid],k,value:vget(S.soldiers[sid],k)})};
+ACT['v-bulk']=()=>{if(v3write()&&v3.sel.size)openSheet('vfield',{ids:[...v3.sel],k:v3.field,value:''})};
+SHEETS.vfield={html:d=>`<h2>עדכון ${d.ids.length} פרופילים</h2><label class="f">${esc(vfields().find(f=>f[0]===d.k)?.[1])}</label>${d.k==='squadId'?`<select data-f="value">${vopt(Object.values(S.squads).map(s=>[s.id,s.name]),d.value)}</select>`:`<input data-f="value" value="${esc(d.value)}">`}${vbtn('sheet-save','שמירה')}`,save:d=>{if(!v3write())return false;d.ids.forEach(id=>{if(S.soldiers[id])vset(S.soldiers[id],d.k,d.value)});render();return true}};
+const gearDefs=()=>S.settings.gear||[];
+const gearVal=(s,g)=>s.gear?.[g.id]||{status:'יש',qty:g.qty,need:g.qty,note:'',history:[]};
+function vgear(){const gs=gearDefs();return `<h1>לוגיסטיקה</h1>${vfilter()}${vselect('status',[['','כל הסטטוסים'],['חוסר','חוסר'],['בלאי','בלאי'],['יש','יש']])}<div class="bar">${isAdmin()?vbtn('gear-new','+ פריט'):''}${vbtn('gear-bulk','עדכון כיתה')}${vbtn('gear-export','ייצוא')}</div><div class="scroll"><table class="tbl vsticky"><tr><th>שם</th>${gs.map(g=>`<th>${esc(g.name)} (${g.qty}) ${isAdmin()?vbtn('gear-edit','עריכה',g.id):''}</th>`).join('')}</tr>${vsold().map(s=>`<tr><td>${esc(s.fullName)}</td>${gs.map(g=>{const x=gearVal(s,g);return `<td>${!v3.status||x.status===v3.status?vbtn('gear-cell',esc(x.status)+' '+x.qty+'/'+(x.need??g.qty)+(x.note?' *':''),s.id+'|'+g.id):'—'}</td>`}).join('')}</tr>`).join('')}</table></div>`}
+ACT['gear-new']=()=>{if(isAdmin())openSheet('gearDef',{id:uid(),name:'',qty:1})};ACT['gear-edit']=id=>{if(isAdmin())openSheet('gearDef',clone(gearDefs().find(g=>g.id===id)))};
+SHEETS.gearDef={html:d=>`<h2>פריט ציוד</h2><input data-f="name" value="${esc(d.name)}" placeholder="שם"><input type="number" min="0" data-f="qty" value="${d.qty}">${vbtn('sheet-save','שמירה')}`,save:d=>{if(!isAdmin()||!d.name.trim()||!Number.isInteger(Number(d.qty))||Number(d.qty)<0)return false;S.settings.gear=[...gearDefs().filter(g=>g.id!==d.id),{...d,qty:Number(d.qty)}];saveSettings();render();return true}};
+ACT['gear-cell']=id=>{if(!v3write())return;const [sid,gid]=id.split('|'),g=gearDefs().find(g=>g.id===gid);openSheet('gearCell',{ids:[sid],gid,...clone(gearVal(S.soldiers[sid],g))})};
+ACT['gear-bulk']=()=>{if(v3write()&&gearDefs().length)openSheet('gearCell',{ids:vsold().map(s=>s.id),gid:gearDefs()[0].id,status:'יש',qty:'',need:'',note:''})};
+SHEETS.gearCell={html:d=>`<h2>ציוד — ${d.ids.length} חיילים</h2><select data-f="gid">${vopt(gearDefs().map(g=>[g.id,g.name]),d.gid)}</select><label class="f">סטטוס</label><select data-f="status">${vopt(['יש','חוסר','בלאי'].map(s=>[s,s]),d.status)}</select><label class="f">כמות בפועל (ריק = ללא שינוי)</label><input type="number" data-f="qty" value="${esc(d.qty)}"><label class="f">כמות נדרשת</label><input type="number" data-f="need" value="${esc(d.need)}"><textarea data-f="note" placeholder="הערה">${esc(d.note)}</textarea>${(d.history||[]).map(h=>`<p>${esc(h.date)} — ${esc(h.status)} ${esc(h.note)}</p>`).join('')}${vbtn('sheet-save','שמירה')}`,save:d=>{if(!v3write()||[d.qty,d.need].some(v=>v!==''&&(!Number.isInteger(Number(v))||Number(v)<0)))return false;const g=gearDefs().find(g=>g.id===d.gid);if(!g)return false;d.ids.forEach(id=>{const s=clone(S.soldiers[id]),old=gearVal(s,g),x={...old,status:d.status,qty:d.qty===''?old.qty:Number(d.qty),need:d.need===''?old.need:Number(d.need),note:d.note,history:[...(old.history||[]),{date:new Date().toISOString(),status:d.status,note:d.note}]};s.gear={...s.gear,[g.id]:x};put('soldiers',s,true)});render();return true}};
+function vnotes(){const cs=Object.values(S.comments).filter(c=>(!v3.sq||S.soldiers[c.sid]?.squadId===v3.sq)&&(!v3.sid||c.sid===v3.sid)&&(!v3.cat||c.labelId===v3.cat)&&(!v3.from||c.date>=v3.from)&&(!v3.to||c.date<=v3.to)).sort((a,b)=>b.date.localeCompare(a.date));return `<h1>הערות ומעקב</h1>${vfilter()}${vselect('sid',[['','כל החיילים'],...vsold().map(s=>[s.id,s.fullName])])}${vselect('cat',[['','כל הקטגוריות'],...Object.values(S.labels).map(l=>[l.id,l.name]),['task-notes','הערות במשימות']])}<label class="f">מתאריך / עד תאריך</label><input type="date" data-v3="from" value="${v3.from}"><input type="date" data-v3="to" value="${v3.to}">${cs.map(c=>`<div class="card"><b>${esc(S.soldiers[c.sid]?.fullName)} · ${esc(S.labels[c.labelId]?.name||(c.labelId==='task-notes'?'הערות במשימות':''))}</b><p>${esc(c.date)} · ${esc(c.status||'פתוח')}</p><p>${esc(c.text)}</p>${vbtn('cmt-edit','עריכה',c.id)}</div>`).join('')}`}
+const oldComment=SHEETS.comment.html;SHEETS.comment.html=d=>oldComment(d).replace('<label class="f">הערה</label>',`<label class="f">סטטוס</label><select data-f="status">${vopt(['פתוח','בטיפול','טופל'].map(s=>[s,s]),d.status||'פתוח')}</select><label class="f">הערה</label>`);
+const oldCsave=SHEETS.comment.save;SHEETS.comment.save=d=>{if(!v3write())return false;d.author=d.author||fbUser.email;return oldCsave(d)};
+const oldTaskHtml=SHEETS.task.html;SHEETS.task.html=d=>oldTaskHtml(d).replace('<label class="f">סוג תוצאה</label>',`<div class="bar">${vbtn('task-commanders','תוספת מפקדים')}${Object.values(S.squads).map(s=>vbtn('task-squad',esc(s.name),s.id)).join('')}</div><label class="f">סוג תוצאה</label>`).replace('<label class="f">תצוגת תוצאות</label>',`<h3>מדדים נוספים הקובעים מעבר</h3>${Object.values(S.metrics).filter(m=>(d.metricIds||[]).includes(m.id)&&m.type!=='text').map(m=>`<label class="chk"><input type="checkbox" data-f="gate:${m.id}" ${d.gates?.[m.id]?'checked':''}>${esc(m.name)}</label>${m.type==='number'?`<input type="number" data-f="limit:${m.id}" value="${esc(d.gates?.[m.id]?.limit??'')}" placeholder="סף מינימלי">`:''}`).join('')}<label class="f">תצוגת תוצאות</label>`);
+ACT['task-all']=()=>{SH.d.soldierIds=Object.values(S.soldiers).filter(s=>!s.isCommander).map(s=>s.id);drawSheet()};ACT['task-commanders']=()=>{SH.d.soldierIds=[...new Set([...SH.d.soldierIds,...Object.values(S.soldiers).filter(s=>s.isCommander).map(s=>s.id)])];drawSheet()};ACT['task-squad']=id=>{SH.d.soldierIds=[...new Set([...SH.d.soldierIds,...Object.values(S.soldiers).filter(s=>s.squadId===id&&!s.isCommander).map(s=>s.id)])];drawSheet()};
+const oldPass=passOf;passOf=function(t,r){const p=oldPass(t,r),g=Object.entries(t.gates||{}).filter(([id])=>(t.metricIds||[]).includes(id));if(!g.length)return p;if(!r)return null;const a=g.map(([id,x])=>!hasVal(r.vals?.[id])?null:S.metrics[id]?.type==='bool'?r.vals[id]===true:Number(r.vals[id])>=Number(x.limit));if(p!==null)a.push(p);else if(t.resultType==='bool'||hasMin(t))a.push(null);return a.includes(null)?null:a.every(Boolean)};
+const oldTaskView=taskView;taskView=function(){const t=S.tasks[UI.tid];if(!t)return oldTaskView();return oldTaskView().replace('<h2>הזנת תוצאות</h2>',`<h2>הזנת תוצאות</h2>${t.resultType==='bool'?`<div class="bar">${vbtn('bool-bulk','כולם ביצעו','1')}${vbtn('bool-bulk','כולם לא ביצעו','0')}</div>`:''}${(t.metricIds||[]).filter(id=>S.metrics[id]?.type==='bool').map(id=>`<div class="bar">${esc(S.metrics[id].name)} ${vbtn('bool-bulk','כולם כן','1|'+id)}${vbtn('bool-bulk','כולם לא','0|'+id)}</div>`).join('')}${vfilter()}<div class="bar">${assigned(t).filter(s=>!v3.sq||s.squadId===v3.sq).map(s=>vbtn('task-note',esc(s.fullName)+' + הערה',s.id)).join('')}</div>`)};
+ACT['bool-bulk']=id=>{if(!v3write())return;const [val,mid]=id.split('|'),t=S.tasks[UI.tid],occ=UI.occ||t.startDate,sol=assigned(t).filter(s=>!v3.sq||s.squadId===v3.sq);ask('לעדכן '+sol.length+' חיילים?','אישור',()=>{sol.forEach(s=>{const id=rid(t.id,s.id,occ),r=clone(S.results[id]||{id,tid:t.id,sid:s.id,occ,vals:{}});if(mid)r.vals={...r.vals,[mid]:val==='1'};else r.bool=val==='1';r.ts=Date.now();put('results',r,true)});render()})};
+ACT['task-note']=sid=>{if(v3write())openSheet('comment',{sid,date:UI.occ||todayStr(),labelId:'task-notes',text:S.tasks[UI.tid].name+': ',status:'פתוח'})};
+const oldRender=render;render=function(){oldRender();if(ready()&&['vtable','vgear','vnotes'].includes(UI.tab))$('#page').innerHTML=({vtable,vgear,vnotes})[UI.tab]()};
+const oldNav=renderNav;renderNav=function(){oldNav();const n=$('#nav');n.insertAdjacentHTML('beforeend',`<button data-act="v-nav" aria-current="${['vtable','vgear','vnotes'].includes(UI.tab)?'page':'false'}">☰<br>ניהול</button>`)};
+ACT['v-nav']=()=>openSheet('vnav',{});SHEETS.vnav={html:()=>`<h2>ניהול מחלקה</h2>${[['vtable','טבלה מחלקתית'],['vgear','לוגיסטיקה'],['vnotes','הערות ומעקב']].map(([k,n])=>vbtn('v-open',n,k)).join('')}`};ACT['v-open']=id=>{closeSheet();UI.tab=id;render()};
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.v3){v3[t.dataset.v3]=t.value;if(t.dataset.v3==='sq'){v3.sid='';v3.sel.clear()}render()}if(t.dataset.vsel){t.checked?v3.sel.add(t.dataset.vsel):v3.sel.delete(t.dataset.vsel)}if(t.dataset.f?.startsWith('gate:')&&SH){const id=t.dataset.f.slice(5);SH.d.gates=SH.d.gates||{};if(t.checked)SH.d.gates[id]={limit:0};else delete SH.d.gates[id]}if(t.dataset.f?.startsWith('limit:')&&SH){const id=t.dataset.f.slice(6);if(SH.d.gates?.[id])SH.d.gates[id].limit=Number(t.value)}if(t.dataset.mid&&SH?.kind==='task')drawSheet()});
+function gearRows(){return [['שם','מספר אישי','כיתה','פריט','נדרש','בפועל','סטטוס','הערה'],...vsold().flatMap(s=>gearDefs().map(g=>{const x=gearVal(s,g);return [s.fullName,s.personalNo,squadName(s.squadId),g.name,x.need,x.qty,x.status,x.note]}).filter(r=>!v3.status||r[6]===v3.status))]}
+ACT['gear-export']=()=>saveFile('logistics.xlsx',new Blob([makeXlsx([['לוגיסטיקה',gearRows()]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+const oldBuild=buildSheets;buildSheets=function(){const a=oldBuild();const used=new Set(a.map(x=>x[0]));for(const l of [...Object.values(S.labels),{id:'task-notes',name:'הערות במשימות'}]){let n=('הערות '+l.name).replace(/[\\/:?*\[\]"<>]/g,' ').slice(0,31);while(used.has(n))n=n.slice(0,28)+' '+used.size;used.add(n);a.push([n,[['שם','כיתה','תאריך','הערה','סטטוס'],...Object.values(S.comments).filter(c=>c.labelId===l.id&&(!UI.exp.from||c.date>=UI.exp.from)&&(!UI.exp.to||c.date<=UI.exp.to)).sort((a,b)=>byName(S.soldiers[a.sid]||{},S.soldiers[b.sid]||{})||a.date.localeCompare(b.date)).map(c=>[S.soldiers[c.sid]?.fullName,squadName(S.soldiers[c.sid]?.squadId),c.date,c.text,c.status||'פתוח'])]])}return a};
+
 if(STANDALONE)secStart();else{render();boot()}
 </script>
 
