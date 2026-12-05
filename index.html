@@ -200,6 +200,32 @@ nav#nav button[aria-current=page]{color:#4f46e5;background:#eef2ff}
 .lnk32{color:#2563eb;font-weight:600;text-decoration:none;border-bottom:1.5px solid #bfdbfe}
 .dashed32{display:block;width:100%;border:2px dashed #c7d2fe;background:#fafaff;color:#4f46e5;font-weight:600;box-shadow:none}
 </style>
+<style id="v32b">
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea{width:100%;max-width:100%}
+#sheet .panel{padding-inline:max(20px,env(safe-area-inset-right,0px))}
+#sheet .panel>label.f{margin:22px 0 8px}
+#sheet .panel h3{margin:30px 0 12px}
+#sheet .panel .bar{margin:12px 0 16px}
+#sheet .panel .card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px;margin:16px 0;box-shadow:none;background:#fafbff;border:1.5px solid var(--line)}
+#sheet .panel .card>label.f{margin:8px 0 0}
+#sheet .panel .card>label.chk{margin:4px 0}
+#sheet .panel .card>.btn{align-self:flex-start;margin-top:4px}
+#sheet .panel .addrow{margin:12px 0 4px}
+#sheet .panel>.btn.sm{margin:6px 0}
+#sheet .panel .chk{margin:4px 0}
+.fchips.wrapchips{flex-wrap:wrap;overflow:visible}
+.h3x{margin:18px 0 8px}
+.adv32{border:1.5px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin:6px 0 14px;background:#fff}.adv32 summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.xwrap{border:1px solid var(--line);border-radius:16px;overflow:auto;max-height:70vh}
+table.xt{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:1rem}
+.xt th,.xt td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle;background:#fff;white-space:nowrap}
+.xt th{position:sticky;top:0;z-index:2;background:#f1f5f9;font-size:.88rem;font-weight:700;color:#334155}
+.xt tbody tr:nth-child(even) td{background:#fafbff}
+.xt .stk{position:sticky;inset-inline-start:0;z-index:1;box-shadow:-6px 0 8px -6px rgba(15,23,42,.18);min-width:128px;max-width:150px;white-space:normal}
+.xt th.stk{z-index:3}
+.xchk{display:flex;align-items:center;gap:12px;margin:0;min-height:0}.xchk input{width:22px;height:22px;accent-color:#4f46e5;flex:none}
+.namebtn{border:0;background:none;font:inherit;font-weight:700;color:#1e293b;padding:0;text-align:start;cursor:pointer}
+</style>
 <div id="page"></div>
 <nav id="nav" aria-label="ניווט ראשי"></nav>
 <div id="sheet" hidden></div>
@@ -1327,6 +1353,22 @@ drawSheet=function(){drawSheet32();const p=$('#sheet .panel');if(!p)return;p.ins
 resizePhoto=function(file){return new Promise(async(res,rej)=>{try{let bmp=null;if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=null}}
   if(!bmp){const u=URL.createObjectURL(file);try{bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('img'));i.src=u})}finally{URL.revokeObjectURL(u)}}
   const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,r=Math.min(1,320/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*r));c.height=Math.max(1,Math.round(h*r));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))}catch(e){rej(e)}})};
+
+/* ---- info table: readable table, chip column picker, tap name to open profile ---- */
+const TCOLS32=()=>[...FIELDS.filter(f=>!['fullName'].includes(f[0])).map(f=>[f[0],f[0]==='birthday'?'תאריך לידה וגיל':f[1]]),['treated','מטופל'],['isCommander','מפקד'],...customDefs('soldier').map(f=>['custom:'+f.id,f.name])];
+function tget32(s,k){if(k==='squadId')return squadName(s.squadId);if(k==='commanderId')return s.isCommander?'(מפקד)':(S.soldiers[s.commanderId]?.fullName||'');if(k==='birthday')return s.birthday?dMed(s.birthday)+' · גיל '+ageOf(s.birthday):'';if(k==='emergency')return contactText(s);if(k==='treated')return treatmentText(s);if(k==='isCommander')return yn(!!s.isCommander);if(k==='enrollDate')return s.enrollDate?dMed(s.enrollDate):'';if(k.startsWith('custom:'))return customValue(s,{id:k.slice(7)});return s[k]??''}
+vtable=function(){
+  const all=TCOLS32(),sel=all.filter(f=>v31cols.has(f[0])),rows=vsold().filter(s=>!v3.value||String(vget(s,v3.field)).includes(v3.value));
+  return `<h1>טבלת מידע</h1><p class="sub">בחרו כיתה ואילו נתונים להציג. תופיע רק הבחירה שלכם.</p>
+  ${vfilter()}
+  <h3 class="h3x">עמודות להצגה</h3><div class="fchips wrapchips">${all.map(([k,n])=>`<button data-act="col32" data-id="${esc(k)}" aria-pressed="${v31cols.has(k)}" style="--c:#4f46e5">${esc(n)}</button>`).join('')}</div>
+  <details class="adv32"><summary>סינון לפי ערך</summary><label class="f">שדה</label>${vselect('field',vfields())}<label class="f">ערך לסינון (ריק = הכל)</label><input data-v3="value" value="${esc(v3.value)}" placeholder="לדוגמה: 97"></details>
+  <div class="bar"><button class="btn sm" data-act="v-all">בחירת כולם</button><button class="btn sm" data-act="v-bulk">עדכון הנבחרים${v3.sel.size?' ('+v3.sel.size+')':''}</button><span class="muted small">${rows.length} חיילים · ${sel.length} עמודות</span></div>
+  <div class="scroll xwrap"><table class="xt"><thead><tr><th class="stk">שם</th>${sel.map(([,n])=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows.map(s=>`<tr><td class="stk"><label class="xchk"><input type="checkbox" data-vsel="${s.id}" ${v3.sel.has(s.id)?'checked':''}><button class="namebtn" data-act="v-prof" data-id="${s.id}">${esc(s.fullName)}</button></label></td>${sel.map(([k])=>`<td>${esc(tget32(s,k))||'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')||`<tr><td class="stk" colspan="${sel.length+1}">אין חיילים</td></tr>`}</tbody></table></div>`};
+ACT.col32=id=>{v31cols.has(id)?v31cols.delete(id):v31cols.add(id);render()};
+ACT['v-prof']=id=>{UI.tab='soldiers';UI.sid=id;UI.cmts=false;render();toTop()};
+/* task form: drop empty heading */
+const taskHtml32=SHEETS.task.html;SHEETS.task.html=d=>{let h=taskHtml32(d);if(!h.includes('data-f="gate:'))h=h.replace('<h3>מדדים נוספים הקובעים מעבר</h3>','');return h};
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
