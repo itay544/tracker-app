@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -126,6 +126,80 @@ nav#nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.
 .linkbtn{background:none;border:0;text-decoration:underline;color:var(--muted);min-height:40px}
 </style>
 
+<style id="v32">
+:root{--bg:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--surface:#fff;--surface2:#f1f5f9;--btn:#4f46e5;--btn-ink:#fff;--on:#16a34a;--off:#dc2626;--bad:#dc2626;--shadow:0 1px 2px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.06)}
+body{background:#fff!important;color:var(--ink)!important;font-family:'Heebo',system-ui,'Segoe UI',Arial,sans-serif;font-size:15px}
+h1{font-size:1.7rem;font-weight:800;margin:6px 0 6px}h2{font-weight:700}
+.sub{color:var(--muted);margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 18px;box-shadow:var(--shadow)}
+.list{border:0;background:none;overflow:visible;margin-bottom:12px}
+.list .row,.rowcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line)!important;border-radius:16px;margin-bottom:12px;padding:14px 16px;background:#fff;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;width:100%;text-align:start}
+.list .row:hover,.rowcard:hover{transform:translateY(-2px);background:#fff}.list .row:active,.rowcard:active{transform:scale(.99)}
+.rowcard{margin-bottom:12px}
+.btn{border-radius:14px;min-height:46px;padding:0 20px;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--ink);transition:transform .12s,box-shadow .15s,border-color .15s}
+.btn:hover{border-color:#94a3b8;transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.primary{border:0;color:#fff;background:linear-gradient(135deg,#2563eb,#4f46e5);box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.btn.primary:hover{box-shadow:0 10px 22px rgba(79,70,229,.45)}
+.btn.danger{color:#dc2626;border-color:#fecaca;background:#fef2f2}
+.btn.ghost{background:#fff;border-color:var(--line)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.9rem;border-radius:12px;background:#eef2ff;border-color:#e0e7ff;color:#4338ca}
+.btn.sm.ghost{background:#fff;color:var(--ink);border-color:var(--line)}.btn.sm.danger{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.btn.sm.primary{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:0}
+.fab{border-radius:28px;min-height:56px;padding:0 24px;font-weight:700;border:0;background:linear-gradient(135deg,#2563eb,#4f46e5)!important;color:#fff!important;box-shadow:0 8px 20px rgba(79,70,229,.4)!important}
+.bar{gap:10px;margin:14px 0}
+.fchips{gap:10px;padding:4px 2px 10px;margin:8px 0 14px}
+.fchips button{min-height:40px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:600;transition:.15s}
+.fchips button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--c,#4f46e5);box-shadow:0 4px 12px rgba(15,23,42,.2)}
+.seg{background:var(--surface2);padding:4px;border-radius:14px;gap:4px;border:0;display:inline-flex}
+.seg button{border:0!important;border-radius:10px;min-height:40px;font-weight:600;transition:.15s;background:none}
+.seg button[aria-pressed=true]{background:#fff!important;color:var(--c,var(--ink))!important;box-shadow:0 2px 8px rgba(15,23,42,.15)}
+.chip{padding:2px 12px;border-radius:99px;font-weight:600;background:var(--surface2);border:1px solid transparent;color:#334155}
+.chip.cmd{background:#fef3c7;color:#92400e;border-color:#fde68a}
+label.f{font-weight:600;color:#475569;margin:18px 0 6px}
+input[type=text],input[type=tel],input[type=date],input[type=search],input[type=number],input:not([type]),select,textarea{border-radius:14px;border:1.5px solid var(--line);min-height:48px;padding:10px 14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#4f46e5;box-shadow:0 0 0 4px #e0e7ff}
+.chk input{accent-color:#4f46e5}
+.avatar{background:linear-gradient(135deg,#6366f1,#2563eb);color:#fff;border:0}
+.kv{padding:12px 0}
+.dot{box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}.dot.on{color:var(--on)}.dot.off{color:var(--off)}
+.statebtn{border-radius:99px;min-height:44px;border:1.5px solid var(--line)}
+nav#nav{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding-top:8px;gap:4px}
+nav#nav button{border-radius:14px;font-weight:600;transition:.15s}
+nav#nav button[aria-current=page]{color:#4f46e5;background:#eef2ff}
+#sheet .scrim{background:rgba(15,23,42,.5)}
+#sheet .panel{border-radius:26px 26px 0 0;border:0;padding-top:56px}
+@media(min-width:600px){#sheet .panel{border-radius:26px}}
+.xclose32{position:sticky;top:-48px;float:left;z-index:5;width:44px;height:44px;margin:-44px 0 0;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:1.1rem;display:grid;place-items:center;box-shadow:var(--shadow)}
+.xclose32:active{transform:scale(.94)}
+.actions{gap:12px;margin-top:26px}.actions .btn{flex:1}
+.daystrip{gap:8px;margin:14px 0 18px}
+.daystrip .dbtn{min-height:68px;border-radius:16px;border:1.5px solid var(--line);font-weight:700;transition:.15s}
+.daystrip .dbtn[aria-pressed=true]{background:linear-gradient(160deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(79,70,229,.35)}
+.daystrip .dbtn.today:not([aria-pressed=true]){border:2px solid #f97316}
+.daystrip .arrow{border-radius:14px}
+.dayh{font-weight:700;margin:24px 0 10px}
+.scroll{border:1px solid var(--line);border-radius:16px}
+.tbl th{background:var(--surface2);color:#475569;font-weight:700}
+.tbl td,.tbl th{padding:10px 12px}
+.banner{border-radius:14px}
+.stat{border-radius:16px}
+/* new pieces */
+.tiles32{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.tile32{border:0;border-radius:22px;padding:22px 18px;min-height:132px;text-align:start;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 10px 24px color-mix(in srgb,var(--c2) 35%,transparent);transition:transform .15s}
+.tile32:hover{transform:translateY(-3px)}.tile32:active{transform:scale(.97)}
+.tile32 svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tile32 b{font-size:1.1rem;font-weight:700;display:block}.tile32 small{opacity:.88;font-size:.8rem;display:block}
+.back32{display:inline-flex;align-items:center;gap:6px;border:0;background:#eef2ff;color:#4f46e5;font-weight:700;padding:0 16px 0 12px;min-height:42px;border-radius:14px;margin:0 0 14px;transition:.15s}
+.back32:active{transform:scale(.96)}
+.between32{display:flex;justify-content:space-between;align-items:center;gap:12px}.row32{display:flex;align-items:center;gap:12px;min-width:0}
+.iconbtn32{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;font-size:1.4rem;flex:none;transition:.15s}.iconbtn32:active{transform:scale(.94)}.iconbtn32 svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9}
+.note32{padding:14px 0;border-bottom:1px solid var(--line)}.note32:last-child{border-bottom:0}.note32 p{margin:8px 0}
+.classcard{display:block;width:100%;text-align:start;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}.classcard::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:6px;background:var(--c)}.classcard:hover{transform:translateY(-2px)}
+.d32{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}.d32.g{background:#16a34a;color:#16a34a}.d32.o{background:#f97316;color:#f97316}.d32.r{background:#dc2626;color:#dc2626}
+.stats32{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 6px}.stats32>div{border-radius:16px;padding:14px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.stats32 b{display:block;font-size:1.6rem;font-weight:800}.stats32 span{color:#334155;font-size:.82rem}
+.pill32{display:inline-flex;padding:6px 14px;border-radius:99px;background:#eef2ff;color:#4f46e5;font-weight:700;font-size:.88rem}
+.lnk32{color:#2563eb;font-weight:600;text-decoration:none;border-bottom:1.5px solid #bfdbfe}
+.dashed32{display:block;width:100%;border:2px dashed #c7d2fe;background:#fafaff;color:#4f46e5;font-weight:600;box-shadow:none}
+</style>
 <div id="page"></div>
 <nav id="nav" aria-label="ניווט ראשי"></nav>
 <div id="sheet" hidden></div>
@@ -321,14 +395,14 @@ function soldierRows(){
   const q=UI.q.trim(),f=UI.filter;
   const list=Object.values(S.soldiers).sort(v3sort).filter(s=>(!q||s.fullName.includes(q))&&(f==='all'||(f==='on'&&s.onBase)||(f==='off'&&!s.onBase)||(f.startsWith('sq:')&&s.squadId===f.slice(3))));
   if(!list.length)return `<div class="empty">לא נמצאו חיילים</div>`;
-  return list.map(s=>`<button class="row" data-act="sold-open" data-id="${s.id}">${avatar(s)}<span class="grow"><span class="t">${dot(s.onBase)} ${esc(s.fullName)} ${s.isCommander?'<span class="chip">מפקד</span>':''}</span>${!s.onBase&&s.offReason?`<br><span class="muted small">${esc(s.offReason)}</span>`:''}</span><span class="chev">‹</span></button>`).join('');
+  return list.map(s=>`<button class="row" data-act="sold-open" data-id="${s.id}">${avatar(s)}<span class="grow"><span class="t">${dot(s.onBase)} ${esc(s.fullName)} ${s.isCommander?'<span class="chip cmd">מפקד</span>':''}</span>${!s.onBase&&s.offReason?`<br><span class="muted small">${esc(s.offReason)}</span>`:''}</span><span class="chev">‹</span></button>`).join('');
 }
 function profile(){
   const s=S.soldiers[UI.sid];if(!s){UI.sid=null;return soldiersTab()}
   const cmd=S.soldiers[s.commanderId];
   let h=`<div class="bar"><button class="btn sm ghost" data-act="sold-back">› חזרה</button></div>
   <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">${avatar(s,true)}<div style="min-width:0"><h1 style="margin:0;overflow-wrap:anywhere">${esc(s.fullName)}</h1>
-  <div class="bar" style="margin:6px 0 0">${s.squadId?`<span class="chip">${esc(squadName(s.squadId))}</span>`:''}${s.isCommander?'<span class="chip">מפקד</span>':''}</div></div></div>
+  <div class="bar" style="margin:6px 0 0">${s.squadId?`<span class="chip">${esc(squadName(s.squadId))}</span>`:''}${s.isCommander?'<span class="chip cmd">מפקד</span>':''}</div></div></div>
   <div class="bar"><button class="statebtn" data-act="toggle-base" aria-label="החלפת סטטוס בסיס">${dot(s.onBase)} ${s.onBase?'בבסיס':'לא בבסיס'}</button>${!s.onBase&&s.offReason?`<span class="muted">${esc(s.offReason)}</span>`:''}</div>
   <div class="card"><h2>פרטים</h2>
   ${[['מספר טלפון',s.phone],['מספר אישי',s.personalNo],['איש קשר לחירום',contactText(s)],['פרופיל',s.grade],['מטופל',treatmentText(s)],
@@ -380,7 +454,7 @@ function taskRow(t,date){
 function tasksTab(){
   const day=UI.day,ws=weekStartOf(day),td=todayStr();
   let h=`<h1>משימות</h1>${weekCard(ws)}<div class="bar"><div class="seg"><button data-act="tview" data-id="day" aria-pressed="${UI.tview==='day'}">יום</button><button data-act="tview" data-id="week" aria-pressed="${UI.tview==='week'}">שבוע</button></div>
-    <button class="btn sm ghost" data-act="tday-today">היום</button><button class="btn sm ghost" data-act="task-filter">קטגוריות</button></div>${taskFilterHtml()}
+    <button class="btn sm ghost" data-act="tday-today">היום</button></div>${taskFilterHtml()}
   <div class="daystrip"><button class="arrow" data-act="tshift" data-id="-7" aria-label="שבוע קודם">›</button>${[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i);
     return `<button class="dbtn${d===td?' today':''}" data-act="tpick" data-id="${d}" aria-pressed="${UI.tview==='day'&&d===day}" aria-label="${esc(dayLabel(d))}"><small>${DOWS[i]}</small><b>${parseD(d).getDate()}</b></button>`}).join('')}<button class="arrow" data-act="tshift" data-id="7" aria-label="שבוע הבא">‹</button></div>`;
   if(UI.tview==='day'){
@@ -521,7 +595,7 @@ const SHEETS={
 soldier:{
   html(d){
     const sq=Object.values(S.squads).sort(byName),cmds=Object.values(S.soldiers).filter(x=>x.isCommander&&x.id!==d.id).sort(byName);
-    const inp=(k,type,ph)=>`<input ${k==='personalNo'?'inputmode="numeric"':''} type="${type}" data-f="${k}" value="${esc(d[k]??'')}" class="${bad(d,k).trim()}" ${ph?`placeholder="${ph}"`:''}>`;
+    const inp=(k,type,ph)=>`<input ${k==='personalNo'?'inputmode="numeric" pattern="[0-9]*"':k==='phone'?'inputmode="tel"':''} type="${type}" data-f="${k}" value="${esc(d[k]??'')}" class="${bad(d,k).trim()}" ${ph?`placeholder="${ph}"`:''}>`;
     const fld=(k,body)=>`<label class="f">${label(k)}${star(k)}</label>${body}`;
     return `<h2>${d.id?'עריכת פרופיל':'חייל חדש'}</h2>
     ${d.errs&&d.errs.length?`<div class="banner err" id="errbox">יש למלא את השדות המסומנים: ${d.errs.map(label).join(', ')}</div>`:''}
@@ -816,7 +890,7 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.mid&&SH&&SH.kind==='task'){const set=new Set(SH.d.metricIds||[]);t.checked?set.add(t.dataset.mid):set.delete(t.dataset.mid);SH.d.metricIds=[...set];return}
   if(t.dataset&&t.dataset.f){fieldInput(e);return}
   if(t.id==='restore-file'){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(String(r.result));r.readAsText(f);t.value='';return}
-  if(t.id==='photo-file'){const f=t.files[0];t.value='';if(!f||!SH||SH.kind!=='soldier')return;const target=SH;resizePhoto(f).then(u=>{if(SH===target){SH.d.photo=u;drawSheet()}}).catch(()=>toast('לא ניתן לטעון את התמונה'))}
+  if(t.id==='photo-file'){const f=t.files[0];if(!f||!SH||SH.kind!=='soldier'){t.value='';return}const target=SH;resizePhoto(f).then(u=>{t.value='';if(SH===target){SH.d.photo=u;drawSheet()}}).catch(()=>{t.value='';toast('לא ניתן לטעון את התמונה, נסו תמונה אחרת')})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
 
@@ -1091,11 +1165,168 @@ ACT['gear-mode31']=()=>{gearTable=!gearTable;gearPerson='';render()};ACT['gear-p
 SHEETS.gearCell={html:d=>`<h2>עדכון ציוד</h2><select data-f="gid">${vopt(gearDefs().map(g=>[g.id,g.name]),d.gid)}</select>${[['need','נדרש'],['missing','חסר'],['damaged','בלאי']].map(([k,n])=>`<label class="f">${n}</label><input type="number" min="0" data-f="${k}" value="${esc(d[k]??'')}">`).join('')}<textarea data-f="note" placeholder="הערה">${esc(d.note||'')}</textarea>${vbtn('sheet-save','שמירה')}`,save:d=>{if(!v3write())return false;const g=gearDefs().find(g=>g.id===d.gid);if(!g)return false;const updates=d.ids.map(id=>{const s=clone(S.soldiers[id]),o=quantities31(s,g),need=Number(d.need===''||d.need==null?o.need:d.need),missing=Number(d.missing===''||d.missing==null?o.missing:d.missing),damaged=Number(d.damaged===''||d.damaged==null?o.damaged:d.damaged);return {s,o,need,missing,damaged}});if(updates.some(x=>[x.need,x.missing,x.damaged].some(n=>!Number.isInteger(n)||n<0)||x.missing+x.damaged>x.need)){toast('כמויות לא תקינות');return false}for(const {s,o,need,missing,damaged} of updates){const status=missing?'חוסר':damaged?'בלאי':'יש';s.gear={...s.gear,[g.id]:{...o,need,missing,damaged,qty:need-missing,available:need-missing-damaged,status,note:d.note||'',history:[...(o.history||[]),{date:new Date().toISOString(),status,missing,damaged,note:d.note||''}]}};put('soldiers',s,true)}render();return true}};
 const export31={kind:'tasks',cat:'',task:'',sq:'',ids:new Set(),individual:false};
 function exportPanel31(){return `<div class="card"><h2>בחירת מידע לייצוא</h2><select data-ex31="kind">${vopt([['tasks','משימות'],['personal','פרטים אישיים'],['notes','הערות'],['gear','לוגיסטיקה']],export31.kind)}</select>${export31.kind==='tasks'?`<select data-ex31="cat">${vopt([['','כל הקטגוריות'],...Object.values(S.categories).map(c=>[c.id,c.name])],export31.cat)}</select><select data-ex31="task">${vopt([['','כל המשימות'],...Object.values(S.tasks).filter(t=>!export31.cat||t.categoryId===export31.cat).map(t=>[t.id,t.name])],export31.task)}</select>`:''}<select data-ex31="sq">${vopt([['','כל הכיתות'],...Object.values(S.squads).map(s=>[s.id,s.name])],export31.sq)}</select><label class="chk"><input type="checkbox" data-ex31="individual" ${export31.individual?'checked':''}>בחירה פרטנית</label>${export31.individual?Object.values(S.soldiers).filter(s=>!export31.sq||s.squadId===export31.sq).map(s=>`<label class="chk"><input type="checkbox" data-exid31="${s.id}" ${export31.ids.has(s.id)?'checked':''}>${esc(s.fullName)}</label>`).join(''):''}</div>`}
-const settings31=settingsTab;settingsTab=function(){return settings31().replace('<h2>ייצוא וגיבוי</h2>','<h2>ייצוא וגיבוי</h2>'+exportPanel31())};
+const settings31=settingsTab;settingsTab=function(){return settings31().replace('<h2>ייצוא וגיבוי</h2>','<h2>ייצוא וגיבוי</h2><p class="muted small" style="margin-bottom:10px">לייצוא מפורט (קטגוריה, משימה, חיילים) עברו ללשונית ניהול ← ייצוא לאקסל.</p>')};
 buildSheets=function(){const e=export31,sol=Object.values(S.soldiers).filter(s=>(!e.sq||s.squadId===e.sq)&&(!e.individual||e.ids.has(s.id))).sort(byName),ids=new Set(sol.map(s=>s.id)),inR=d=>(!UI.exp.from||d>=UI.exp.from)&&(!UI.exp.to||d<=UI.exp.to),base=['שם','מספר אישי'];if(e.kind==='personal')return [['מידע אישי',[[...base,...vfields().filter(f=>!['fullName','personalNo'].includes(f[0])).map(f=>f[1])],...sol.map(s=>[s.fullName,s.personalNo,...vfields().filter(f=>!['fullName','personalNo'].includes(f[0])).map(f=>String(vget(s,f[0])))])]]];if(e.kind==='notes')return [['הערות',[[...base,'תאריך','קטגוריה','הערה'],...Object.values(S.comments).filter(c=>ids.has(c.sid)&&inR(c.date)).map(c=>[S.soldiers[c.sid].fullName,S.soldiers[c.sid].personalNo,c.date,S.labels[c.labelId]?.name||c.labelId,c.text])]]];if(e.kind==='gear')return [['לוגיסטיקה',[[...base,'פריט','נדרש','תקין','חסר','בלאי','הערה'],...sol.flatMap(s=>gearDefs().map(g=>{const x=quantities31(s,g);return [s.fullName,s.personalNo,g.name,x.need,x.available,x.missing,x.damaged,x.note]}))]]];const ts=Object.values(S.tasks).filter(t=>(!e.cat||t.categoryId===e.cat)&&(!e.task||t.id===e.task));return [['משימות',[[...base,...ts.flatMap(t=>[t.name+' — '+(t.primaryName||'תוצאה'),...taskMetrics(t).map(m=>t.name+' — '+m.name)])],...sol.map(s=>[s.fullName,s.personalNo,...ts.flatMap(t=>{const r=Object.values(S.results).filter(r=>r.sid===s.id&&r.tid===t.id&&inR(r.occ)&&hasResult(r)).sort((a,b)=>b.occ.localeCompare(a.occ)||(b.ts||0)-(a.ts||0))[0]||{};const fmt=(v,type)=>!hasVal(v)?'':type==='time'?formatTime(v):type==='bool'?yn(v):v;return [fmt(t.resultType==='bool'?r.bool:r.score,t.resultType),...taskMetrics(t).map(m=>fmt(r.vals?.[m.id],m.type))]})])]]]};
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.m31&&SH){const [i,k]=t.dataset.m31.split(':');SH.d.extraMetrics[i][k]=t.type==='checkbox'?t.checked:t.value}});document.addEventListener('change',e=>{const t=e.target;if(t.dataset.m31&&SH){const [i,k]=t.dataset.m31.split(':');SH.d.extraMetrics[i][k]=t.type==='checkbox'?t.checked:t.value;if(k==='type')drawSheet()}if(t.dataset.col31){t.checked?v31cols.add(t.dataset.col31):v31cols.delete(t.dataset.col31);render()}if(t.dataset.ex31){export31[t.dataset.ex31]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.ex31==='cat')export31.task='';render()}if(t.dataset.exid31){t.checked?export31.ids.add(t.dataset.exid31):export31.ids.delete(t.dataset.exid31)}});
 const nav31=SHEETS.vnav.html;SHEETS.vnav.html=()=>`<h2>ניהול מחלקה</h2><div class="tiles31">${[['vtable','טבלת מידע'],['vgear','לוגיסטיקה'],['vnotes','הערות ומעקב'],['settings','הגדרות וייצוא']].map(([k,n])=>vbtn('v-open',n,k)).join('')}</div>${vbtn('sheet-close','סגירה')}`;
 const render31=render;render=function(){render31();if(ready()&&['vtable','vgear','vnotes','settings'].includes(UI.tab))$('#page').insertAdjacentHTML('afterbegin',`<div class="bar">${vbtn('back31','› חזרה')}</div>`)};ACT['back31']=()=>{if(UI.tab==='vgear'&&gearPerson)gearPerson='';else{UI.tab='soldiers';UI.sid=null}render()};
+
+/* ================= v32: redesign + management tiles + class comments + equipment per soldier + export + weeks ================= */
+const PAL32=['#2563eb','#7c3aed','#0d9488','#f97316','#db2777','#16a34a','#d97706'];
+const U32={nview:'all',nday:todayStr(),nsid:'',ncat:'',gsq:'',gf:'',gsid:null,tsq:'',x:{sheets:{personal:true,tasks:true,notes:false,gear:false,weeks:false},cat:'',task:'',sq:'',indiv:false,ids:new Set(),prev:''}};
+const colIn32=(id,col)=>{const i=Object.keys(S[col]||{}).sort().indexOf(id);return i<0?'#64748b':PAL32[i%PAL32.length]};
+const sqs32=()=>Object.values(S.squads).sort(byName);
+const svg32=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const IC32={soldiers:svg32('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c1.9.6 3.1 2.2 3.5 5.2"/>'),
+ tasks:ICON.tasks,metrics:ICON.metrics,
+ notes:svg32('<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h4"/>'),
+ manage:svg32('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+ table:svg32('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'),box:svg32('<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+ cal:svg32('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>'),xl:svg32('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13l4 5M13 13l-4 5"/>'),
+ gear:svg32('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),trash:svg32('<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>')};
+const MGT=['vtable','vgear','weeks','export','settings'];
+renderNav=function(){const cur=MGT.includes(UI.tab)||UI.tab==='manage'?'manage':UI.tab;
+  $('#nav').innerHTML=[['soldiers','חיילים'],['tasks','משימות'],['metrics','מדדים'],['notes','הערות'],['manage','ניהול']].map(([k,l])=>`<button data-act="tab" data-id="${k}" ${cur===k?'aria-current="page"':''}>${IC32[k]}<span>${l}</span></button>`).join('')};
+const back32=(act='back32')=>`<button class="back32" data-act="${act}"><svg viewBox="0 0 24 24" width="20" height="20" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 6l6 6-6 6"/></svg> חזרה</button>`;
+const chips32=(arr,cur,key)=>`<div class="fchips">${arr.map(([id,n,c])=>`<button data-act="u32" data-id="${key}|${esc(id)}" aria-pressed="${cur===id}" style="--c:${c||'#4f46e5'}">${esc(n)}</button>`).join('')}</div>`;
+const avatar32=s=>`<span class="avatar" style="background:${colIn32(s.squadId,'squads')}">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.fullName)}</span>`;
+const cmd32=s=>s.isCommander?'<span class="chip cmd">מפקד</span>':'';
+const lbl32=c=>S.labels[c.labelId]?.name||(c.labelId==='task-notes'?'הערות במשימות':'ללא תווית');
+const lblCol32=c=>c.labelId==='task-notes'?'#0d9488':colIn32(c.labelId,'labels');
+
+/* ---- management tiles ---- */
+function manageView(){const T=[['vtable','טבלת מידע','שליפת נתונים לפי עמודות','#2563eb','#4f46e5','table'],['vgear','לוגיסטיקה','ציוד לכל חייל','#f97316','#dc2626','box'],['weeks','שבועות','סוג, תיאור וקבצים','#0d9488','#0891b2','cal'],['export','ייצוא לאקסל','קטגוריה, משימה או חיילים','#16a34a','#15803d','xl'],['settings','הגדרות','שדות, כיתות, קטגוריות וגיבוי','#7c3aed','#db2777','gear']];
+  return `<h1>ניהול</h1><p class="sub">בחרו תחום</p><div class="tiles32">${T.map(([k,n,s,a,b,i])=>`<button class="tile32" data-act="m-go" data-id="${k}" style="--c1:${a};--c2:${b}">${IC32[i]}<span><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`}
+ACT['m-go']=id=>{closeSheet();UI.tab=id;U32.gsid=null;render();toTop()};
+ACT.back32=()=>{if(UI.tab==='vgear'&&U32.gsid)U32.gsid=null;else UI.tab='manage';render();toTop()};
+ACT.back31=ACT.back32;
+ACT.u32=id=>{const [k,v]=id.split('|');if(k==='nview')U32.nsid='';U32[k]=v;if(k==='gsq')U32.gsid=null;render()};
+
+/* ---- comments: platoon / class / day ---- */
+function notesView(){
+  const segs=[['all','כל המחלקה','#0f172a'],...sqs32().map(s=>[s.id,s.name,colIn32(s.id,'squads')])];
+  const pool=Object.values(S.soldiers).filter(s=>U32.nview==='all'||s.squadId===U32.nview).sort(byName);
+  if(U32.nsid&&!pool.some(s=>s.id===U32.nsid))U32.nsid='';
+  const cs=Object.values(S.comments).filter(c=>c.date===U32.nday&&S.soldiers[c.sid]&&(U32.nview==='all'||S.soldiers[c.sid].squadId===U32.nview)&&(!U32.nsid||c.sid===U32.nsid)&&(!U32.ncat||c.labelId===U32.ncat)).sort((a,b)=>byName(S.soldiers[a.sid],S.soldiers[b.sid]));
+  const item=c=>{const s=S.soldiers[c.sid],col=lblCol32(c);return `<div class="note32"><div class="between32"><div class="row32">${avatar32(s)}<b>${esc(s.fullName)}</b>${cmd32(s)}</div><span class="chip" style="background:${col}1f;color:${col}">${esc(lbl32(c))}</span></div><p>${esc(c.text)}</p><div class="between32"><span class="muted small">${esc(c.status||'פתוח')}</span><button class="btn sm ghost" data-act="cmt-edit" data-id="${c.id}">עריכה</button></div></div>`};
+  let body='';
+  if(U32.nview==='all')body=sqs32().map(q=>{const l=cs.filter(c=>S.soldiers[c.sid].squadId===q.id),col=colIn32(q.id,'squads');return `<button class="card classcard" data-act="u32" data-id="nview|${q.id}" style="--c:${col}"><div class="between32"><h2 style="margin:0">${esc(q.name)}</h2><span class="chip" style="background:${col}1f;color:${col}">${l.length} הערות</span></div>${l.slice(0,2).map(c=>`<p class="small muted" style="margin-top:8px"><b style="color:var(--ink)">${esc(S.soldiers[c.sid].fullName)}:</b> ${esc(c.text)}</p>`).join('')}${l.length>2?`<p class="small" style="margin-top:8px;color:${col}">+${l.length-2} נוספות · לחצו לכניסה לכיתה</p>`:''}</button>`}).join('')+(cs.some(c=>!S.soldiers[c.sid].squadId)?'':'')||'<div class="empty">אין כיתות. הוסיפו כיתות בהגדרות.</div>';
+  else body=`<div class="card">${cs.map(item).join('')||'<div class="empty">אין הערות ליום זה</div>'}</div>`;
+  const d=U32.nday;
+  return `<h1>הערות</h1><div class="seg" style="margin:8px 0 16px;max-width:100%;overflow-x:auto">${segs.map(([id,n,c])=>`<button data-act="u32" data-id="nview|${id}" aria-pressed="${U32.nview===id}" style="--c:${c}">${esc(n)}</button>`).join('')}</div>
+  <div class="between32"><button class="iconbtn32" data-act="n-day" data-id="-1" aria-label="יום קודם">›</button><div style="text-align:center"><b>${esc(dayLabel(d))}</b>${d===todayStr()?'<div class="small muted">היום</div>':''}<input type="date" data-n32="nday" value="${d}" style="margin-top:6px"></div><button class="iconbtn32" data-act="n-day" data-id="1" aria-label="יום הבא">‹</button></div>
+  <select data-n32="nsid" style="margin-top:14px"><option value="">כל החיילים</option>${pool.map(s=>`<option value="${s.id}" ${U32.nsid===s.id?'selected':''}>${esc(s.fullName)}</option>`).join('')}</select>
+  ${chips32([['','כל הקטגוריות'],...Object.values(S.labels).sort(byName).map(l=>[l.id,l.name,colIn32(l.id,'labels')]),['task-notes','הערות במשימות','#0d9488']],U32.ncat,'ncat')}
+  ${body}<button class="btn primary fab" data-act="n-new">+ הערה</button>`}
+ACT['n-day']=id=>{U32.nday=addDays(U32.nday,Number(id)*-1);render()};
+ACT['n-new']=()=>{if(!v3write())return toast('אין הרשאה');const pool=Object.values(S.soldiers).filter(s=>U32.nview==='all'||s.squadId===U32.nview).sort(byName);if(!pool.length)return toast('אין חיילים');openSheet('comment',{id:null,pick:true,sid:U32.nsid||pool[0].id,labelId:'',date:U32.nday,text:'',status:'פתוח'})};
+const cHtml32=SHEETS.comment.html;SHEETS.comment.html=d=>{let h=cHtml32(d);if(d.pick)h=h.replace('</h2>','</h2><label class="f">חייל</label><select data-f="sid">'+Object.values(S.soldiers).sort(byName).map(s=>`<option value="${s.id}" ${d.sid===s.id?'selected':''}>${esc(s.fullName)} · ${esc(squadName(s.squadId))}</option>`).join('')+'</select>');return h};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n32;if(k){U32[k]=e.target.value||(k==='nday'?todayStr():'');render()}});
+
+/* ---- logistics: free equipment list per soldier ---- */
+const items32=s=>Array.isArray(s.items)?s.items:[];
+const gdot32=s=>{const a=items32(s);return a.some(x=>x.status==='missing')?'r':a.some(x=>x.status==='broken')?'o':'g'};
+const ST32={ok:['תקין','#16a34a'],broken:['שבור','#f97316'],missing:['חסר','#dc2626']};
+vgear=function(){
+  if(U32.gsid&&S.soldiers[U32.gsid]){const s=S.soldiers[U32.gsid],a=items32(s);
+    return `<div class="card"><div class="row32" style="gap:16px">${avatar32(s)}<div style="min-width:0"><div class="row32" style="gap:10px;flex-wrap:wrap"><h1 style="margin:0">${esc(s.fullName)}</h1>${cmd32(s)}<i class="d32 ${gdot32(s)}"></i></div><p class="muted small">${a.filter(x=>x.status==='ok').length} תקין · ${a.filter(x=>x.status==='broken').length} שבור · ${a.filter(x=>x.status==='missing').length} חסר</p></div></div></div>
+    ${a.map(x=>`<div class="card"><div class="between32"><div><b style="font-size:1.05rem">${esc(x.name)}</b><div class="small muted" dir="ltr" style="text-align:start">${esc(x.num||'—')}</div></div><button class="iconbtn32" data-act="g-del" data-id="${x.id}" aria-label="מחיקה">${IC32.trash}</button></div>
+    <div class="seg" style="margin-top:14px">${Object.entries(ST32).map(([k,[n,c]])=>`<button data-act="g-st" data-id="${x.id}|${k}" aria-pressed="${x.status===k}" style="--c:${c}">${n}</button>`).join('')}</div>
+    ${(x.notes||[]).map(n=>`<div class="note32 small"><span class="muted">${esc(dMed(n.date))}</span> · ${esc(n.text)}</div>`).join('')}
+    <div class="row32" style="margin-top:14px"><input data-gnote="${x.id}" placeholder="הערה על הציוד…"><button class="btn sm" data-act="g-note" data-id="${x.id}">הוספה</button></div></div>`).join('')||'<div class="empty">אין ציוד רשום לחייל.</div>'}
+    <button class="btn primary fab" data-act="g-new">+ ציוד</button>`}
+  const cnt={r:0,o:0,g:0};Object.values(S.soldiers).forEach(s=>cnt[gdot32(s)]++);
+  const l=Object.values(S.soldiers).filter(s=>(!U32.gsq||s.squadId===U32.gsq)&&(!U32.gf||gdot32(s)===U32.gf)).sort(byName);
+  return `<h1>לוגיסטיקה</h1><div class="stats32"><div style="--c:#dc2626"><b>${cnt.r}</b><span>עם חוסר</span></div><div style="--c:#f97316"><b>${cnt.o}</b><span>עם ציוד שבור</span></div><div style="--c:#16a34a"><b>${cnt.g}</b><span>הכול תקין</span></div></div>
+  ${chips32([['','כל הסטטוסים'],['r','חוסר','#dc2626'],['o','שבור','#f97316'],['g','תקין','#16a34a']],U32.gf,'gf')}
+  ${chips32([['','כל הכיתות'],...sqs32().map(s=>[s.id,s.name,colIn32(s.id,'squads')])],U32.gsq,'gsq')}
+  ${l.map(s=>`<button class="row card rowcard" data-act="g-open" data-id="${s.id}">${avatar32(s)}<span class="grow"><b>${esc(s.fullName)}</b> ${cmd32(s)}<br><span class="muted small">${esc(squadName(s.squadId))} · ${items32(s).length} פריטים</span></span><i class="d32 ${gdot32(s)}"></i></button>`).join('')||'<div class="empty">לא נמצאו חיילים</div>'}`};
+ACT['g-open']=id=>{U32.gsid=id;render();toTop()};
+function gsave32(sid,fn){if(!v3write())return toast('אין הרשאה');const s=clone(S.soldiers[sid]);s.items=items32(s).map(x=>({...x,notes:[...(x.notes||[])]}));fn(s.items);put('soldiers',s,true);render()}
+ACT['g-st']=id=>{const [i,st]=id.split('|');gsave32(U32.gsid,a=>{const x=a.find(y=>y.id===i);if(x)x.status=st})};
+ACT['g-del']=id=>{if(!v3write())return toast('אין הרשאה');ask('למחוק את פריט הציוד?','מחיקה',()=>gsave32(U32.gsid,a=>{const k=a.findIndex(y=>y.id===id);if(k>=0)a.splice(k,1)}))};
+ACT['g-note']=id=>{const el=document.querySelector(`[data-gnote="${id}"]`),v=el&&el.value.trim();if(!v)return;gsave32(U32.gsid,a=>{const x=a.find(y=>y.id===id);if(x)x.notes.push({date:todayStr(),text:v})})};
+ACT['g-new']=()=>{if(v3write())openSheet('gitem',{name:'',num:'',status:'ok'})};
+SHEETS.gitem={html:d=>`<h2>ציוד חדש</h2><label class="f">שם הציוד <span class="req">*</span></label><input data-f="name" value="${esc(d.name)}" placeholder="לדוגמה: אפוד קרמי"><label class="f">מספר ציוד</label><input data-f="num" value="${esc(d.num)}" dir="ltr"><label class="f">סטטוס</label><div class="seg">${Object.entries(ST32).map(([k,[n,c]])=>`<button data-act="g-set" data-id="${k}" aria-pressed="${d.status===k}" style="--c:${c}">${n}</button>`).join('')}</div><div class="actions"><button class="btn primary" data-act="sheet-save">שמירה</button><button class="btn ghost" data-act="sheet-close">ביטול</button></div>`,
+  save:d=>{if(!d.name.trim()){toast('יש לכתוב שם ציוד');return false}gsave32(U32.gsid,a=>a.push({id:uid(),name:d.name.trim(),num:d.num.trim(),status:d.status,notes:[]}));return true}};
+ACT['g-set']=id=>{SH.d.status=id;drawSheet()};
+
+/* ---- weeks: type, description, file links ---- */
+const wtypes32=()=>S.settings.weekTypes&&S.settings.weekTypes.length?S.settings.weekTypes:[{id:'basic',name:'שבוע אימון'},{id:'fire',name:'שבוע ירי'},{id:'rest',name:'שבוע התארגנות'}];
+const wt32=id=>wtypes32().find(t=>t.id===id);
+const wtCol32=id=>PAL32[Math.max(0,wtypes32().findIndex(t=>t.id===id))%PAL32.length];
+function weekBody32(k,w){const t=wt32(w.type),col=wtCol32(w.type);return `${t?`<span class="chip" style="background:${col}1f;color:${col}">${esc(t.name)}</span>`:''}<h2 style="margin:10px 0 6px">${w.number?'שבוע '+esc(w.number):'שבוע'} ${esc(w.name||'')}</h2><span class="pill32">${esc(dMed(w.start||k))} ◂ ${esc(dMed(w.end||addDays(k,6)))}</span>${w.description?`<p style="margin-top:10px">${esc(w.description)}</p>`:''}${(w.links||[]).length?`<div class="row32" style="gap:14px;flex-wrap:wrap;margin-top:10px">${w.links.map(l=>`<a class="lnk32" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`).join('')}</div>`:''}`}
+weekCard=function(k){const w=(S.settings.weeks||{})[k];if(!w)return v3write()?`<button class="card dashed32" data-act="week-edit" data-id="${k}">+ הגדרת סוג ותיאור לשבוע ${esc(dMed(k))}</button>`:'';return `<div class="card">${weekBody32(k,w)}${v3write()?`<div style="margin-top:12px"><button class="btn sm ghost" data-act="week-edit" data-id="${k}">עריכת שבוע</button></div>`:''}</div>`};
+function weeksView(){const ws=Object.entries(S.settings.weeks||{}).sort((a,b)=>b[0].localeCompare(a[0]));
+  return `<h1>שבועות</h1><p class="sub">תנו לכל שבוע סוג, תיאור וקישורים לקבצים</p>${ws.map(([k,w])=>`<div class="card">${weekBody32(k,w)}${v3write()?`<div style="margin-top:12px"><button class="btn sm ghost" data-act="week-edit" data-id="${k}">עריכה</button></div>`:''}</div>`).join('')||'<div class="empty">עדיין לא הוגדרו שבועות.</div>'}<button class="btn primary fab" data-act="week-new">+ שבוע</button>`}
+ACT['week-edit']=k=>{if(!v3write())return;openSheet('week',{key:k,start:k,end:addDays(k,6),type:'',links:[],...clone((S.settings.weeks||{})[k]||{})})};
+ACT['week-new']=()=>{if(v3write())openSheet('week',{key:'',start:weekStartOf(todayStr()),end:addDays(weekStartOf(todayStr()),6),type:'',links:[],number:'',name:'',description:''})};
+SHEETS.week={html:d=>`<h2>${d.key?'עריכת שבוע':'שבוע חדש'}</h2><label class="f">מספר שבוע</label><input data-f="number" inputmode="numeric" pattern="[0-9]*" value="${esc(d.number||'')}">
+  <label class="f">סוג השבוע</label><select data-f="type"><option value="">ללא סוג</option>${wtypes32().map(t=>`<option value="${t.id}" ${d.type===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+  <div class="addrow"><input type="text" id="wt-new" placeholder="סוג שבוע חדש"><button class="btn sm" data-act="wt-add">הוספה</button></div>
+  <label class="f">שם / כותרת (אופציונלי)</label><input data-f="name" value="${esc(d.name||'')}">
+  <div class="row32"><div style="flex:1"><label class="f">התחלה</label><input type="date" data-f="start" value="${esc(d.start)}"></div><div style="flex:1"><label class="f">סיום</label><input type="date" data-f="end" value="${esc(d.end)}"></div></div>
+  <label class="f">תיאור השבוע</label><textarea data-f="description">${esc(d.description||'')}</textarea>
+  <label class="f">קבצים וקישורים</label>${(d.links||[]).map((l,i)=>`<div class="card" style="padding:12px"><input data-wl="${i}:title" value="${esc(l.title)}" placeholder="שם הקובץ"><input data-wl="${i}:url" value="${esc(l.url)}" dir="ltr" placeholder="https://drive.google.com/…" style="margin-top:8px"><button class="btn sm danger" data-act="wl-del" data-id="${i}" style="margin-top:10px">הסרה</button></div>`).join('')}
+  <button class="btn sm" data-act="wl-add">+ הוספת קישור לקובץ</button><p class="muted small" style="margin-top:8px">מומלץ להעלות את הקובץ ל־Google Drive ולהדביק כאן את הקישור.</p>
+  <div class="actions"><button class="btn primary" data-act="sheet-save">שמירה</button><button class="btn ghost" data-act="sheet-close">ביטול</button></div>`,
+  save:d=>{if(!v3write()||!d.start||!d.end||d.start>d.end){toast('בדקו את התאריכים');return false}const k=d.key||weekStartOf(d.start);S.settings.weeks={...S.settings.weeks,[k]:{number:d.number,name:d.name,start:d.start,end:d.end,description:d.description,type:d.type,links:(d.links||[]).filter(l=>l.url.trim()).map(l=>({title:l.title.trim(),url:/^https?:\/\//i.test(l.url.trim())?l.url.trim():'https://'+l.url.trim()}))}};saveSettings();return true}};
+ACT['wt-add']=()=>{const v=($('#wt-new')||{}).value;if(!v||!v.trim()||!v3write())return;const t={id:uid(),name:v.trim()};S.settings.weekTypes=[...wtypes32(),t];saveSettings();SH.d.type=t.id;drawSheet()};
+ACT['wl-add']=()=>{(SH.d.links=SH.d.links||[]).push({title:'',url:''});drawSheet()};ACT['wl-del']=i=>{SH.d.links.splice(Number(i),1);drawSheet()};
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.wl;if(k&&SH&&SH.kind==='week'){const [i,f]=k.split(':');SH.d.links[i][f]=e.target.value}});
+
+/* ---- export page ---- */
+function xPool32(){const x=U32.x;return Object.values(S.soldiers).filter(s=>(!x.sq||s.squadId===x.sq)&&(!x.indiv||x.ids.has(s.id))).sort(byName)}
+function sheetName32(used,n){n=String(n).replace(/[\\/:?*\[\]]/g,' ').slice(0,31)||'גיליון';let v=n,i=2;while(used.has(v.toLowerCase()))v=n.slice(0,27)+' '+i++;used.add(v.toLowerCase());return v}
+buildSheets=function(){
+  const x=U32.x,{from,to}=UI.exp,inR=d=>(!from||d>=from)&&(!to||d<=to),pool=xPool32(),ids=new Set(pool.map(s=>s.id)),base=['שם החייל','מספר אישי'],used=new Set(),out=[];
+  if(x.sheets.personal){const defs=customDefs('soldier');out.push([sheetName32(used,'פרטים אישיים'),[[...base,'טלפון','אנשי קשר לחירום','פרופיל','מטופל','כיתה','מפקד','תאריך לידה','גיל','תאריך גיוס','דפ״ר','בבסיס','סיבת היעדרות',...defs.map(d=>d.name)],...pool.map(s=>[s.fullName,String(s.personalNo||''),s.phone||'',contactText(s),s.grade||'',treatmentText(s),squadName(s.squadId),yn(s.isCommander),s.birthday||'',s.birthday?ageOf(s.birthday):'',s.enrollDate||'',s.dapar||'',yn(s.onBase),s.offReason||'',...defs.map(d=>customValue(s,d))])]])}
+  if(x.sheets.tasks){
+    const rs=Object.values(S.results).filter(r=>inR(r.occ)&&hasResult(r)),cats=[...Object.values(S.categories).sort(byName),{id:'',name:'ללא קטגוריה'}].filter(c=>!x.cat||c.id===x.cat);
+    const fmt=(v,type)=>!hasVal(v)?'':type==='time'?formatTime(v):type==='bool'?yn(v):v;
+    for(const c of cats){const ts=Object.values(S.tasks).filter(t=>(t.categoryId||'')===c.id&&(!x.task||t.id===x.task)&&(rs.some(r=>r.tid===t.id)||!from||!to||Array.from({length:Math.min(3660,Math.max(0,daysBetween(from,to)+1))},(_,i)=>addDays(from,i)).some(d=>occursOn(t,d)))).sort(byName);if(!ts.length)continue;
+      const cols=ts.flatMap(t=>{const ms=taskMetrics(t),multi=ms.length>0;return [{h:multi?t.name+' — '+(t.primaryName||(t.resultType==='bool'?'ביצוע':t.resultType==='time'?'זמן':'ציון')):t.name,t,type:t.resultType,get:r=>t.resultType==='bool'?r.bool:r.score},...ms.map(m=>({h:t.name+' — '+m.name,t,type:m.type,get:r=>r.vals&&r.vals[m.id]}))]});
+      const last=(t,s)=>rs.filter(r=>r.tid===t.id&&r.sid===s.id).sort((a,b)=>b.occ.localeCompare(a.occ)||(b.ts||0)-(a.ts||0))[0];
+      out.push([sheetName32(used,c.name),[[...base,...cols.map(k=>k.h)],...pool.map(s=>[s.fullName,String(s.personalNo||''),...cols.map(k=>{const r=last(k.t,s);return r?fmt(k.get(r),k.type):''})])]])}}
+  if(x.sheets.notes)out.push([sheetName32(used,'הערות'),[[...base,'כיתה','תאריך','קטגוריה','סטטוס','הערה'],...Object.values(S.comments).filter(c=>ids.has(c.sid)&&inR(c.date)).sort((a,b)=>a.date.localeCompare(b.date)||byName(S.soldiers[a.sid],S.soldiers[b.sid])).map(c=>[S.soldiers[c.sid].fullName,String(S.soldiers[c.sid].personalNo||''),squadName(S.soldiers[c.sid].squadId),c.date,lbl32(c),c.status||'פתוח',c.text])]]);
+  if(x.sheets.gear)out.push([sheetName32(used,'לוגיסטיקה'),[[...base,'כיתה','פריט','מספר ציוד','סטטוס','הערות'],...pool.flatMap(s=>items32(s).map(g=>[s.fullName,String(s.personalNo||''),squadName(s.squadId),g.name,g.num||'',ST32[g.status]?ST32[g.status][0]:'',(g.notes||[]).map(n=>n.date+': '+n.text).join(' | ')]))]]);
+  if(x.sheets.weeks)out.push([sheetName32(used,'שבועות'),[['מספר שבוע','סוג','שם','התחלה','סיום','תיאור','קישורים'],...Object.entries(S.settings.weeks||{}).filter(([k,w])=>(!from||(w.end||addDays(k,6))>=from)&&(!to||(w.start||k)<=to)).map(([k,w])=>[w.number||'',wt32(w.type)?.name||'',w.name||'',w.start||k,w.end||addDays(k,6),w.description||'',(w.links||[]).map(l=>l.title+' '+l.url).join(' | ')])]]);
+  return out};
+function exportView(){const x=U32.x,{from,to}=UI.exp,sh=buildSheets();if(!sh.find(s=>s[0]===x.prev))x.prev=sh[0]?sh[0][0]:'';const cur=sh.find(s=>s[0]===x.prev);
+  return `<h1>ייצוא לאקסל</h1><p class="sub">בחרו בדיוק איזה מידע לייצא</p>
+  <div class="card"><h2>1 · אילו גיליונות</h2>${[['personal','פרטים אישיים'],['tasks','משימות — גיליון לכל קטגוריה'],['notes','הערות'],['gear','לוגיסטיקה'],['weeks','שבועות']].map(([k,n])=>`<label class="chk"><input type="checkbox" data-x32="sheet:${k}" ${x.sheets[k]?'checked':''}><span>${n}</span></label>`).join('')}</div>
+  <div class="card"><h2>2 · מה בדיוק</h2><label class="f" style="margin-top:0">קטגוריה</label><select data-x32="cat"><option value="">כל הקטגוריות</option>${Object.values(S.categories).sort(byName).map(c=>`<option value="${c.id}" ${x.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label class="f">משימה מסוימת</label><select data-x32="task"><option value="">כל המשימות</option>${Object.values(S.tasks).filter(t=>!x.cat||t.categoryId===x.cat).sort(byName).map(t=>`<option value="${t.id}" ${x.task===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+  <label class="f">כיתה</label><select data-x32="sq"><option value="">כל המחלקה</option>${sqs32().map(s=>`<option value="${s.id}" ${x.sq===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" data-x32="indiv" ${x.indiv?'checked':''}><span>בחירת חיילים אחד-אחד</span></label>
+  ${x.indiv?`<div class="bar"><button class="btn sm" data-act="x-all">בחירת כולם</button><button class="btn sm ghost" data-act="x-none">ניקוי</button></div><div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:4px 14px">${Object.values(S.soldiers).filter(s=>!x.sq||s.squadId===x.sq).sort(byName).map(s=>`<label class="chk"><input type="checkbox" data-x32="id:${s.id}" ${x.ids.has(s.id)?'checked':''}><span>${esc(s.fullName)}</span></label>`).join('')}</div>`:''}
+  <label class="f">טווח תאריכים</label><div class="fchips"><button data-act="exp-range" data-id="week">השבוע</button><button data-act="exp-range" data-id="lastweek">שבוע שעבר</button><button data-act="exp-range" data-id="month">החודש</button><button data-act="exp-range" data-id="all">הכל</button></div>
+  <div class="row32"><input type="date" data-x32="from" value="${esc(from)}"><input type="date" data-x32="to" value="${esc(to)}"></div></div>
+  <div class="card"><h2>3 · תצוגה מקדימה</h2>${sh.length?`<div class="seg" style="margin-bottom:14px;max-width:100%;overflow-x:auto">${sh.map(s=>`<button data-act="x-prev" data-id="${esc(s[0])}" aria-pressed="${x.prev===s[0]}">${esc(s[0])}</button>`).join('')}</div><div class="scroll"><table class="tbl"><tr>${cur[1][0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${cur[1].slice(1,7).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div><p class="muted small" style="margin-top:10px">${cur[1].length-1} שורות. בכל גיליון: שם החייל ומספר אישי בשתי העמודות הראשונות.</p>`:'<p class="muted">בחרו לפחות גיליון אחד</p>'}</div>
+  <button class="btn primary" style="width:100%" data-act="exp-go" ${sh.length?'':'disabled'}>הורדת קובץ Excel (${sh.length} גיליונות)</button>`}
+ACT['x-prev']=id=>{U32.x.prev=id;render()};ACT['x-all']=()=>{xPoolAll32();render()};ACT['x-none']=()=>{U32.x.ids.clear();render()};
+const xPoolAll32=()=>Object.values(S.soldiers).filter(s=>!U32.x.sq||s.squadId===U32.x.sq).forEach(s=>U32.x.ids.add(s.id));
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.x32;if(!k)return;const x=U32.x,t=e.target;
+  if(k.startsWith('sheet:'))x.sheets[k.slice(6)]=t.checked;else if(k.startsWith('id:'))t.checked?x.ids.add(k.slice(3)):x.ids.delete(k.slice(3));
+  else if(k==='from'||k==='to')UI.exp[k]=t.value;else if(k==='indiv')x.indiv=t.checked;else{x[k]=t.value;if(k==='cat')x.task=''}render()});
+
+/* ---- render: new tabs ---- */
+const render32=render;
+render=function(){render32();if(!ready())return;let h=null;
+  if(UI.tab==='notes')h=notesView();else if(UI.tab==='manage')h=manageView();else if(UI.tab==='weeks')h=back32()+weeksView();else if(UI.tab==='export')h=back32()+exportView();
+  if(h!==null){$('#page').innerHTML=h}
+  const pg=$('#page');if(pg)pg.dataset.tab=UI.tab};
+if(typeof exportCount==='function'){const ec=exportCount;exportCount=function(){try{return ec()}catch(e){return ''}}}
+
+/* ---- popups: always a close button; task group buttons show selected state ---- */
+const drawSheet32=drawSheet;
+drawSheet=function(){drawSheet32();const p=$('#sheet .panel');if(!p)return;p.insertAdjacentHTML('afterbegin','<button class="xclose32" data-act="sheet-close" aria-label="סגירה">✕</button>');if(SH&&SH.kind==='task'){const set=new Set(SH.d.soldierIds||[]),all=Object.values(S.soldiers),mark=(sel,ids)=>{sel.setAttribute('aria-pressed',ids.length&&ids.every(i=>set.has(i)))};
+  p.querySelectorAll('[data-act=task-all]').forEach(b=>mark(b,all.filter(s=>!s.isCommander).map(s=>s.id)));p.querySelectorAll('[data-act=task-commanders]').forEach(b=>mark(b,all.filter(s=>s.isCommander).map(s=>s.id)));p.querySelectorAll('[data-act=task-squad]').forEach(b=>mark(b,all.filter(s=>!s.isCommander&&s.squadId===b.dataset.id).map(s=>s.id)))}};
+
+/* ---- photo upload: more robust (large phone photos, orientation, keep the file until it is read) ---- */
+resizePhoto=function(file){return new Promise(async(res,rej)=>{try{let bmp=null;if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=null}}
+  if(!bmp){const u=URL.createObjectURL(file);try{bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('img'));i.src=u})}finally{URL.revokeObjectURL(u)}}
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,r=Math.min(1,320/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*r));c.height=Math.max(1,Math.round(h*r));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))}catch(e){rej(e)}})};
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
