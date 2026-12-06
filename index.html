@@ -1251,7 +1251,7 @@ function notesView(){
   ${chips32([['','כל הקטגוריות'],...Object.values(S.labels).sort(byName).map(l=>[l.id,l.name,colIn32(l.id,'labels')]),['task-notes','הערות במשימות','#0d9488']],U32.ncat,'ncat')}
   ${body}<button class="btn primary fab" data-act="n-new">+ הערה</button>`}
 ACT['n-day']=id=>{U32.nday=addDays(U32.nday,Number(id)*-1);render()};
-ACT['n-new']=()=>{if(!v3write())return toast('אין הרשאה');const pool=Object.values(S.soldiers).filter(s=>U32.nview==='all'||s.squadId===U32.nview).sort(byName);if(!pool.length)return toast('אין חיילים');openSheet('comment',{id:null,pick:true,sid:U32.nsid||pool[0].id,labelId:'',date:U32.nday,text:'',status:'פתוח'})};
+ACT['n-new']=()=>{if(!(v3write()||fbUser))return toast('יש להתחבר כדי להוסיף הערה');const pool=Object.values(S.soldiers).filter(s=>U32.nview==='all'||s.squadId===U32.nview).sort(byName);if(!pool.length)return toast('אין חיילים');openSheet('comment',{id:null,pick:true,sid:U32.nsid||pool[0].id,labelId:'',date:U32.nday,text:'',status:'פתוח'})};
 const cHtml32=SHEETS.comment.html;SHEETS.comment.html=d=>{let h=cHtml32(d);if(d.pick)h=h.replace('</h2>','</h2><label class="f">חייל</label><select data-f="sid">'+Object.values(S.soldiers).sort(byName).map(s=>`<option value="${s.id}" ${d.sid===s.id?'selected':''}>${esc(s.fullName)} · ${esc(squadName(s.squadId))}</option>`).join('')+'</select>');return h};
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n32;if(k){U32[k]=e.target.value||(k==='nday'?todayStr():'');render()}});
 
@@ -1394,6 +1394,20 @@ ACT['ga-grp']=k=>{const g=gGroups32().find(x=>x[0]===k);if(!g)return;const sel=S
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ga&&SH&&SH.kind==='gassign'){if(t.checked){if(!(t.dataset.ga in SH.d.sel))SH.d.sel[t.dataset.ga]=SH.d.num||''}else delete SH.d.sel[t.dataset.ga];drawSheet()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.gn&&SH&&SH.kind==='gassign'){SH.d.sel[t.dataset.gn]=t.value;(SH.d.touched=SH.d.touched||{})[t.dataset.gn]=1}
   if(t.dataset&&t.dataset.f==='num'&&SH&&SH.kind==='gassign'){const d=SH.d;d.num=t.value;Object.keys(d.sel).forEach(id=>{if(!(d.touched||{})[id]){d.sel[id]=t.value;const el=document.querySelector('[data-gn="'+id+'"]');if(el)el.value=t.value}})}});
+
+/* ===== v33: comments open to every signed-in account; viewers manage only their own ===== */
+const canCmt33=()=>v3write()||!!fbUser;
+const ownCmt33=c=>v3write()||(!!fbUser&&!!c&&c.author===fbUser.email);
+const cNew33b=ACT['cmt-new'];ACT['cmt-new']=(...a)=>{if(!canCmt33())return toast('יש להתחבר כדי להוסיף הערה');cNew33b(...a)};
+const cEdit33=ACT['cmt-edit'];ACT['cmt-edit']=id=>{if(!ownCmt33(S.comments[id]))return toast('אפשר לערוך רק הערות שכתבת בעצמך');cEdit33(id)};
+const cDel33=SHEETS.comment.del;SHEETS.comment.del=d=>{if(!ownCmt33(S.comments[d.id]))return toast('אפשר למחוק רק הערות שכתבת בעצמך');cDel33(d)};
+SHEETS.comment.save=d=>{
+  if(!d.text||!d.text.trim()||!d.date){d.err=true;drawSheet();return false}
+  const old=d.id?S.comments[d.id]:null;
+  if(old?!ownCmt33(old):!canCmt33()){toast('אין הרשאה');return false}
+  const c={...(old||{}),id:d.id||uid(),sid:d.sid,labelId:d.labelId||'',date:d.date,text:d.text.trim(),status:d.status||(old&&old.status)||'פתוח',ts:old?old.ts:Date.now(),author:(old&&old.author)||(fbUser&&fbUser.email)||''};
+  if(old)c.editedBy=fbUser&&fbUser.email;
+  put('comments',c);return true};
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
