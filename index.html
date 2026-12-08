@@ -927,7 +927,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
 
 
-const isAdmin=()=>fbUser&&fbUser.email==='itayas2006@gmail.com';
+const ALL_EMAILS=['itayas2006@gmail.com','yahliabitbol@gmail.com','eyalfi1105@gmail.com','noamyun@gmail.com','yonatangilboa5@gmail.com','eitanweisbeker@gmail.com'];const isAdmin=()=>!!fbUser&&ALL_EMAILS.includes(String(fbUser.email||'').toLowerCase());
 function contacts(d){if(!Array.isArray(d.emergencyContacts)){const old=String(d.emergency||'');const m=old.match(/(\+?\d[\d -]{6,}\d)/);d.emergencyContacts=[{name:m?old.replace(m[0],'').trim():old,phone:m?m[0].trim():''}]}if(!d.emergencyContacts.length)d.emergencyContacts.push({name:'',phone:''});return d.emergencyContacts}
 function contactText(d){return contacts(d).map(c=>[c.name,c.phone].filter(Boolean).join(' — ')).join('; ')}
 function contactHtml(d){return '<label class="f">אנשי קשר לחירום *</label>'+contacts(d).map((c,i)=>`<label class="f">שם</label><input data-f="contact:${i}:name" value="${esc(c.name)}"><label class="f">טלפון</label><input type="tel" data-f="contact:${i}:phone" value="${esc(c.phone)}">${i?`<button class="btn sm" data-act="contact-remove" data-id="${i}">הסרה</button>`:''}`).join('')+'<button class="btn sm" data-act="contact-add">+ איש קשר</button>'}
@@ -1136,7 +1136,7 @@ ACT['sec-bio']=async()=>{
 /*SA-END*/
 /* V3 extension: existing document collections retained */
 const v3sort=(a,b)=>Number(!!b.isCommander)-Number(!!a.isCommander)||byName(a,b);
-const v3write=()=>!!fbUser&&['itayas2006@gmail.com','yahliabitbol@gmail.com','eyalfi1105@gmail.com'].includes(fbUser.email);
+const v3write=()=>isAdmin();
 const v3={sq:'',sid:'',cat:'',from:todayStr(),to:todayStr(),field:'fullName',value:'',sel:new Set(),gear:'',status:''};
 const vbtn=(a,l,id='')=>`<button class="btn sm" data-act="${a}" data-id="${esc(id)}">${l}</button>`;
 const vopt=(arr,v)=>arr.map(([k,n])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(n)}</option>`).join('');
