@@ -2194,6 +2194,63 @@ ACT['gt-del']=()=>{const id=SH.d.id;D43().gt.tasks=gtT43().filter(x=>x.id!==id&&
 .gz43{position:relative;margin-top:4px}.gzh43{position:absolute;inset-inline:0;border-top:1px solid #e2e8f0}.gzh43 span{position:absolute;inset-inline-start:0;top:-9px;background:#fff;padding-inline-end:6px;font-size:.72rem;color:#64748b}.gzb43{position:absolute;inset-block:0;inset-inline-start:50px;inset-inline-end:0}
 .gzk43{position:absolute;display:flex;flex-direction:column;gap:2px;text-align:start;padding:6px 10px;border-radius:12px;border:0;border-inline-start:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,white);color:#0f172a;overflow:hidden;cursor:pointer;font:inherit}.gzk43 b{font-size:.88rem;line-height:1.2}.gzk43 small{color:#475569}.gzk43.dn{opacity:.5;text-decoration:line-through}.gzn43{font-size:.78rem;color:#334155;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gzw43{position:absolute;inset-inline:-50px 0;border-top:2px solid #ef4444;z-index:3}
 .gtr43{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid #e2e8f0}.gtr43.sub{padding-inline-start:44px}.gtr43.dn .gtt43{text-decoration:line-through;color:#94a3b8}.gtc43{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #94a3b8;background:#fff;color:#fff;font-weight:800;line-height:1;cursor:pointer;margin-top:1px;padding:0}.gtc43[aria-pressed=true]{background:#4f46e5;border-color:#4f46e5}.gtm43{flex:1;min-width:0;cursor:pointer}.gtt43{font-weight:600;overflow-wrap:anywhere}.gtd43{font-size:.86rem;color:#64748b;margin-top:2px}.gdue43{font-size:.76rem;padding:2px 8px;border-radius:999px;border:1px solid #cbd5e1;color:#475569}.gdue43.od{color:#dc2626;border-color:#fecaca;background:#fef2f2}.gts43{flex:none;border:0;background:none;font-size:1.4rem;color:#cbd5e1;cursor:pointer}.gts43[aria-pressed=true]{color:#f59e0b}.gtdh43{border:0;background:none;font:inherit;font-weight:700;color:#475569;padding:14px 4px;margin-top:6px;cursor:pointer}`;document.head.appendChild(st)}
+/* ===== v44: phone push notifications (FCM) + quiet hours ===== */
+const pn44={tok:(()=>{try{return localStorage.getItem('pn44tok')||''}catch(e){return ''}})(),busy:false,msg:''};
+const vapid44=()=>String(window.FCM_VAPID||(nCfg41().vapid)||'').trim();
+const ios44=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone44=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const supp44=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function ld44(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('טעינת שירות ההתראות נכשלה'));document.head.appendChild(s)})}
+async function pnTok44(){
+  await ld44('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  const reg=await navigator.serviceWorker.ready;
+  return firebase.messaging().getToken({vapidKey:vapid44(),serviceWorkerRegistration:reg});
+}
+ACT['pn-on']=async()=>{
+  if(pn44.busy)return;
+  if(!me41())return toast('יש להתחבר קודם');
+  if(!supp44())return toast(ios44()&&!standalone44()?'באייפון צריך להוסיף את האפליקציה למסך הבית ולפתוח משם':'הדפדפן לא תומך בהתראות');
+  if(!vapid44()){pn44.msg='חסר מפתח VAPID – הדביקו אותו בשדה למטה';return render()}
+  pn44.busy=true;pn44.msg='';render();
+  try{
+    const to=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('לא התקבלה תשובה מהדפדפן. נסו שוב.')),ms))]);
+    const perm=await to(Notification.requestPermission(),60000);
+    if(perm!=='granted')throw new Error('לא ניתנה הרשאת התראות. אפשר לאשר בהגדרות הדפדפן של האתר.');
+    const t=await to(pnTok44(),20000);if(!t)throw new Error('לא התקבל מזהה מכשיר');
+    await dbh.collection('push_tokens').doc(me41()).set({tokens:firebase.firestore.FieldValue.arrayUnion(t),ts:Date.now()},{merge:true});
+    pn44.tok=t;try{localStorage.setItem('pn44tok',t)}catch(e){}
+    pn44.msg='המכשיר הזה רשום ✓';
+  }catch(e){pn44.msg='שגיאה: '+(e&&e.message||e)}
+  pn44.busy=false;render();
+};
+ACT['pn-off']=async()=>{
+  try{if(pn44.tok&&dbh)await dbh.collection('push_tokens').doc(me41()).update({tokens:firebase.firestore.FieldValue.arrayRemove(pn44.tok)})}catch(e){}
+  try{await ld44('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');await firebase.messaging().deleteToken()}catch(e){}
+  pn44.tok='';try{localStorage.removeItem('pn44tok')}catch(e){}pn44.msg='ההתראות לטלפון כובו במכשיר הזה';render();
+};
+ACT['pn-test']=async()=>{
+  try{if(Notification.permission!=='granted')return toast('קודם יש להפעיל התראות');
+    const r=await navigator.serviceWorker.ready;await r.showNotification('🔔 בדיקה',{body:'ככה תיראה התראה על המכשיר',tag:'test44',icon:'icon-192.png',dir:'rtl',lang:'he'});toast('נשלחה בדיקה למכשיר')}catch(e){toast('הבדיקה נכשלה')}
+};
+ACT['pn-quiet']=()=>{if(!v3write())return toast('אין הרשאה');const c=nCfg41();c.quiet=c.quiet||{on:false,from:'22:00',to:'06:00'};c.quiet.on=!c.quiet.on;saveSettings();render()};
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.pn;if(!k)return;
+  if(!v3write())return toast('אין הרשאה');
+  const c=nCfg41();
+  if(k==='vapid'){c.vapid=t.value.trim();saveSettings();toast('נשמר')}
+  else{c.quiet=c.quiet||{on:false,from:'22:00',to:'06:00'};c.quiet[k]=t.value;saveSettings();toast('נשמר')}
+});
+function pnCard44(){
+  const q=nCfg41().quiet||{on:false,from:'22:00',to:'06:00'},perm=supp44()?Notification.permission:'unsupported',on=!!pn44.tok&&perm==='granted';
+  const hint=!supp44()?(ios44()&&!standalone44()?'באייפון: פתחו את האתר ב-Safari ← שיתוף ← «הוסף למסך הבית», ופתחו את האפליקציה משם (נדרש iOS 16.4 ומעלה).':'הדפדפן הזה לא תומך בהתראות Push.'):(perm==='denied'?'ההתראות חסומות לאתר הזה. יש לאפשר אותן בהגדרות הדפדפן.':'');
+  return `<div class="card" id="pn44" style="margin-top:22px"><div class="between32"><b>📱 התראות לטלפון</b><span class="chip" style="${on?'background:#dcfce7;color:#15803d':'background:#f1f5f9;color:#64748b'}">${on?'פעיל במכשיר הזה':'כבוי'}</span></div>
+  <p class="small muted" style="margin:8px 0">התראות יגיעו גם כשהאפליקציה סגורה, לפי אותם כללים של «הגדרות התראות» (נושאים, כיתות, חיילים ושלבי «לפני»). המערכת בודקת כל כמה דקות.</p>
+  ${hint?`<p class="small" style="color:#b45309">${esc(hint)}</p>`:''}${pn44.msg?`<p class="small" style="color:#0f766e">${esc(pn44.msg)}</p>`:''}
+  <div class="row32" style="gap:8px;flex-wrap:wrap">${on?'<button class="btn sm danger" data-act="pn-off">כיבוי במכשיר הזה</button>':`<button class="btn sm primary" data-act="pn-on" ${pn44.busy?'disabled':''}>${pn44.busy?'מפעיל…':'הפעלת התראות בטלפון'}</button>`}<button class="btn sm" data-act="pn-test">בדיקת תצוגה</button></div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0"><div class="between32"><b class="small">🌙 שעות שקט</b><button class="btn sm ${q.on?'primary':''}" data-act="pn-quiet">${q.on?'פעיל':'כבוי'}</button></div>
+  <div class="row32" style="gap:10px;margin-top:8px"><div style="flex:1"><label class="f">משעה</label><input type="time" dir="ltr" data-pn="from" value="${esc(q.from||'22:00')}"></div><div style="flex:1"><label class="f">עד שעה</label><input type="time" dir="ltr" data-pn="to" value="${esc(q.to||'06:00')}"></div></div>
+  <p class="small muted" style="margin:6px 0 0">בשעות האלה לא נשלחות התראות; מה שהגיע זמנו בינתיים יישלח כשהשקט נגמר (עד 12 שעות אחורה).</p></div>
+  ${window.FCM_VAPID?'':`<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0"><label class="f">מפתח VAPID (Web Push, מ-Firebase)</label><input dir="ltr" data-pn="vapid" value="${esc(nCfg41().vapid||'')}" placeholder="B…" style="font-size:12px"></div>`}</div>`}
+{const r0=render;render=function(){r0();if(UI.tab==='alerts'&&ready()){const pg=$('#page');if(pg&&!pg.querySelector('#pn44')){const y=window.scrollY;pg.insertAdjacentHTML('beforeend',pnCard44());window.scrollTo(0,y)}}}}
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
