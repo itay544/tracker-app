@@ -2251,6 +2251,32 @@ function pnCard44(){
   <p class="small muted" style="margin:6px 0 0">בשעות האלה לא נשלחות התראות; מה שהגיע זמנו בינתיים יישלח כשהשקט נגמר (עד 12 שעות אחורה).</p></div>
   ${window.FCM_VAPID?'':`<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0"><label class="f">מפתח VAPID (Web Push, מ-Firebase)</label><input dir="ltr" data-pn="vapid" value="${esc(nCfg41().vapid||'')}" placeholder="B…" style="font-size:12px"></div>`}</div>`}
 {const r0=render;render=function(){r0();if(UI.tab==='alerts'&&ready()){const pg=$('#page');if(pg&&!pg.querySelector('#pn44')){const y=window.scrollY;pg.insertAdjacentHTML('beforeend',pnCard44());window.scrollTo(0,y)}}}}
+/* ---- info table: names always visible ---- */
+ACT['vt-clear']=()=>{v3.sq='';v3.value='';v3.field='fullName';render()};
+{const st=document.createElement('style');st.textContent=`.xt td.stk{position:sticky!important;inset-inline-start:0;z-index:4;background:#fff!important;min-width:132px}.xt th.stk{position:sticky!important;inset-inline-start:0;top:0;z-index:6;background:#f1f5f9!important;min-width:132px}.xt tbody tr:nth-child(even) td.stk{background:#f8f9ff!important}.xt td.stk .namebtn,.xt td.stk label{color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;opacity:1!important;visibility:visible!important;font-size:1rem!important;line-height:1.3!important;min-width:0}.xt td.stk .namebtn{display:inline-block!important;overflow-wrap:anywhere;text-align:start}.vtn44{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}`;document.head.appendChild(st)}
+{const r0=render;render=function(){r0();if(UI.tab!=='vtable'||!ready())return;const pg=$('#page'),w=pg&&pg.querySelector('.xwrap');if(!w||pg.querySelector('.vtn44'))return;
+  const total=Object.keys(S.soldiers).length,rows=w.querySelectorAll('tbody tr').length,filt=!!(v3.sq||v3.value);
+  if(!total)return;
+  if(!rows||filt){w.insertAdjacentHTML('beforebegin',`<div class="vtn44"><span>${rows?`מוצגים ${rows} מתוך ${total} חיילים (יש סינון פעיל)`:`אין חיילים להצגה — הסינון הפעיל מסתיר את כולם (${total} חיילים בסך הכול)`}</span><button class="btn sm" data-act="vt-clear">הצגת כל החיילים</button></div>`)}
+  w.querySelectorAll('tbody td.stk .namebtn').forEach(b=>{if(b.textContent.trim())return;const x=S.soldiers[b.dataset.id]||{};b.textContent=x.fullName||[x.firstName,x.lastName].filter(Boolean).join(' ')||x.personalNo||'ללא שם'})}}
+/* ---- protect names: never allow wiping a soldier's name in bulk/cell edits ---- */
+{const sv0=SHEETS.vfield.save;
+ SHEETS.vfield.save=d=>{if(d.k==='fullName'&&!(d.value||'').trim()){toast('אי אפשר לשמור שם ריק');return false}
+  if(d.k==='fullName'&&d.ids.length>1){toast('אי אפשר לתת את אותו שם לכמה חיילים');return false}
+  return sv0(d)};
+ const b0=ACT['v-bulk'];ACT['v-bulk']=()=>{if(v3.field==='fullName'){toast('בחרו קודם מהרשימה את המדד שרוצים לעדכן (לא «שם מלא»)');return}return b0()}}
+/* ---- restore names from pasted "name <tab> personal number" lines ---- */
+const noName44=()=>Object.values(S.soldiers).filter(s=>!String(s.fullName||'').trim());
+ACT['nm-restore']=()=>{if(!v3write())return toast('אין הרשאה');openSheet('nmres44',{text:''})};
+function parseNm44(t){const out=[];String(t||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;let p=l.split('\t').map(x=>x.trim()).filter(Boolean);if(p.length<2)p=l.split(/[,;]|\s{2,}/).map(x=>x.trim()).filter(Boolean);if(p.length<2){const m=l.match(/^(.*?)[\s]+(\d{5,9})$/)||l.match(/^(\d{5,9})[\s]+(.*)$/);if(m)p=[m[1],m[2]]}if(p.length<2)return;
+  const num=p.find(x=>/^\d{5,9}$/.test(x)),nm=p.find(x=>x!==num&&/\D/.test(x));if(num&&nm)out.push({num,name:nm})});return out}
+SHEETS.nmres44={html:d=>{const n=noName44().length;return `<h2>שחזור שמות</h2><p class="small muted">הדביקו כאן שתי עמודות מאקסל: שם ומספר אישי (שורה לכל חייל). ההתאמה היא לפי המספר האישי, ורק חיילים שאין להם שם יתעדכנו (${n} חיילים בלי שם כרגע).</p><textarea data-f="text" rows="10" dir="auto" placeholder="אורי עזאמי&#9;1221544">${esc(d.text||'')}</textarea><div class="actions"><button class="btn primary" data-act="sheet-save">שחזור</button><button class="btn ghost" data-act="sheet-close">ביטול</button></div>`},
+ save:d=>{if(!v3write())return false;const rows=parseNm44(d.text);if(!rows.length){toast('לא נמצאו שורות תקינות (שם + מספר אישי)');return false}
+  const by={};Object.values(S.soldiers).forEach(s=>{const k=String(s.personalNo||'').trim();if(k)by[k]=s});let ok=0,miss=[],skip=0;
+  rows.forEach(r=>{const s=by[r.num];if(!s){miss.push(r.num);return}if(String(s.fullName||'').trim()){skip++;return}put('soldiers',{...clone(s),fullName:r.name},true);ok++});
+  render();toast('שוחזרו '+ok+' שמות'+(skip?' · '+skip+' כבר היו עם שם':'')+(miss.length?' · '+miss.length+' מספרים לא נמצאו':''));return true}};
+{const r0=render;render=function(){r0();if(UI.tab!=='vtable'||!ready()||!v3write())return;const pg=$('#page');if(!pg||pg.querySelector('#nm44'))return;const n=noName44().length;if(!n)return;
+  pg.insertAdjacentHTML('afterbegin',`<div class="vtn44" id="nm44" style="background:#fef2f2;border-color:#fecaca;color:#991b1b"><span>ל-${n} חיילים אין שם</span><button class="btn sm primary" data-act="nm-restore">שחזור שמות מאקסל</button></div>`)}}
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
