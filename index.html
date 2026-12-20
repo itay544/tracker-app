@@ -2277,6 +2277,227 @@ SHEETS.nmres44={html:d=>{const n=noName44().length;return `<h2>שחזור שמו
   render();toast('שוחזרו '+ok+' שמות'+(skip?' · '+skip+' כבר היו עם שם':'')+(miss.length?' · '+miss.length+' מספרים לא נמצאו':''));return true}};
 {const r0=render;render=function(){r0();if(UI.tab!=='vtable'||!ready()||!v3write())return;const pg=$('#page');if(!pg||pg.querySelector('#nm44'))return;const n=noName44().length;if(!n)return;
   pg.insertAdjacentHTML('afterbegin',`<div class="vtn44" id="nm44" style="background:#fef2f2;border-color:#fecaca;color:#991b1b"><span>ל-${n} חיילים אין שם</span><button class="btn sm primary" data-act="nm-restore">שחזור שמות מאקסל</button></div>`)}}
+/* ===== v49: pending-entry shortcuts, interactive guide, real "back" history ===== */
+/* ---- A. tasks waiting for input ---- */
+const entered49=(t,sid,occ)=>{const r=resOf(t,sid,occ);return !!r&&(hasVal(r.score)||r.bool===true||r.bool===false||Object.values(r.vals||{}).some(v=>hasVal(v)))};
+function pend49(){const out=[],seen=new Set(),today=todayStr();
+ for(let i=0;i<14;i++){const d=addDays(today,-i);
+  Object.values(S.tasks).filter(t=>occursOn(t,d)).forEach(t=>{const occ=occKey(t,d),k=t.id+'|'+occ;if(seen.has(k))return;seen.add(k);
+   const sol=assigned(t);if(!sol.length)return;const miss=sol.filter(s=>!entered49(t,s.id,occ));if(!miss.length)return;
+   out.push({t,occ,date:d,miss,total:sol.length})})}
+ return out.sort((a,b)=>b.date.localeCompare(a.date)||String(a.t.name).localeCompare(String(b.t.name),'he'))}
+ACT['pend-open']=id=>{const [tid,occ]=id.split('|');if(!S.tasks[tid])return;ACT['task-open'](tid,{dataset:{occ}});U32.t43flt='nd';render()};
+{const o=ACT['task-open'];ACT['task-open']=function(id,t){U32.t43flt='';return o.call(ACT,id,t)}}
+function pendView49(){const L=pend49(),today=todayStr();
+ return `${back32()}<h1>ממתינות להזנה</h1><p class="small muted">משימות מ-14 הימים האחרונים שעדיין חסרות בהן תוצאות לחלק מהחיילים. לחיצה פותחת את המשימה ומציגה קודם את מי שלא הוזן.</p>
+ ${L.length?L.map(x=>`<button class="card" data-act="pend-open" data-id="${x.t.id}|${x.occ}" style="width:100%;text-align:start;display:block;cursor:pointer;margin-bottom:10px"><div class="between32"><b>${esc(x.t.name)}</b><span class="chip" style="background:#fef3c7;color:#92400e">${x.miss.length} מתוך ${x.total}</span></div><div class="small muted" style="margin:4px 0">${x.date===today?'היום':esc(dMed(x.date))}${x.t.startTime?' · '+esc(x.t.startTime):''}</div><div class="small">${x.miss.slice(0,5).map(s=>esc(s.fullName)).join(' · ')}${x.miss.length>5?' · +'+(x.miss.length-5):''}</div></button>`).join(''):'<div class="empty">✓ הכול הוזן<br><small>אין משימות שממתינות להזנה</small></div>'}`}
+/* ---- B. interactive guide ---- */
+const TOUR49={on:false,id:'',steps:[],i:0,fresh:false};
+const el49=s=>{if(!s)return null;try{const e=document.querySelector(s);return e&&(e.offsetParent||e.getClientRects().length)?e:null}catch(x){return null}};
+const reset49=()=>{U32.gsid=null;U32.gview=null;U32.gitem=null;U32.gic=null;U32.gid=null};
+const goTab49=t=>()=>{reset49();ACT.tab(t)};
+const firstTask49=()=>tasksOn(todayStr())[0]||Object.values(S.tasks)[0];
+const S1=x=>Object.values(S.soldiers)[0]&&Object.values(S.soldiers)[0][x];
+const tk=(ico,title,desc,steps)=>({icon:ico,title,desc,steps});
+const sheetGo=(tab,fn)=>()=>{reset49();if(tab){UI.tab=tab;render()}fn()};
+const TOURS49=[
+ Object.assign(tk('🧭','היכרות כללית','מסך הבית, כל האריחים וכפתור החזרה',[
+  {go:goTab49('manage'),sel:'#page',txt:'זה מסך הבית (ניהול). כל כלי באפליקציה נמצא כאן באריח משלו, ומכאן נכנסים לכל חלק. נעבור על האריחים אחד אחד.'},
+  {sel:'[data-act=go34][data-id=soldiers]',txt:'«חיילים» פותח את רשימת החיילים והפרופילים.'},
+  {sel:'[data-act=go34][data-id=tasks]',txt:'«משימות» הוא היומן של המשימות: מבחנים, בדיקות, ריצות ועוד. משם מזינים תוצאות לכל חייל.'},
+  {sel:'[data-act=go34][data-id=todos]',txt:'«טבלת משימות» היא רשימת המטלות לביצוע (להזמין, לתאם, לעקוב), עם תאריך יעד, דחיפות וקבוצות.'},
+  {sel:'[data-act=go34][data-id=metrics]',txt:'«מדדים» מציג ממוצעים ותוצאות לפי כיתה ולפי קטגוריה.'},
+  {sel:'[data-act=go34][data-id=notes]',txt:'«הערות» הוא יומן ההערות לפי כיתה וחייל, עם סטטוס טיפול.'},
+  {sel:'[data-act=go34][data-id=vtable]',txt:'«טבלת מידע» מציג טבלה של כל הפרטים של החיילים, אפשר לבחור עמודות, לסנן, לעדכן בבת אחת ולייצא לאקסל.'},
+  {sel:'[data-act=go34][data-id=vgear]',txt:'«לוגיסטיקה» מנהל ציוד: פריטים, מלאי, מי קיבל מה, חוסרים ובלאי.'},
+  {sel:'[data-act=go34][data-id=day43]',txt:'«לוז יומי» כולל לוז, גרף צל ומשימות אישיות בסגנון Google Tasks.'},
+  {sel:'[data-act=go34][data-id=settings]',txt:'«הגדרות» כולל שדות מותאמים, כיתות, קטגוריות, תוויות, גיבוי ואבטחה, וגם את ההתראות והייצוא לאקסל.'},
+  {go:goTab49('tasks'),sel:'[data-act=go-home]',txt:'בכל מסך יש כפתור «חזרה» (ובחלק מהמסכים גם «מסך הבית»). «חזרה» מחזיר אותך בדיוק למסך הקודם שהיית בו. גם כפתור החזרה של הטלפון עובד כך.'},
+  {go:goTab49('manage'),sel:'#gfab49',txt:'הכפתור ? קיים בכל מסך ופותח את המדריך הזה שוב, עם הצעה למדריך של המסך שבו אתם נמצאים.'}]),{id:'start'}),
+ Object.assign(tk('👥','חיילים ופרופיל חייל','רשימה, סינון, נוכחות ופרופיל מלא',[
+  {go:goTab49('soldiers'),sel:'[data-act=filter]',txt:'שורת הסינון: «הכול», «בבסיס», «לא בבסיס», או לפי כיתה. הסינון משפיע על הרשימה שמתחת.'},
+  {sel:'[data-act=all-on]',txt:'«סמן את כולם בבסיס» מסמן נוכחות לכל החיילים בלחיצה אחת. אחר כך משנים רק את מי שחסר.'},
+  {sel:'[data-act=sold-open]',txt:'כל שורה היא חייל. הנקודה ליד השם מראה אם הוא בבסיס, ובשורה רואים כיתה ותפקיד. לחיצה פותחת את הפרופיל.',when:()=>!!UI.sid},
+  {go:()=>{const s=Object.values(S.soldiers)[0];if(s&&!UI.sid)ACT['sold-open'](s.id)},sel:'[data-act=toggle-base]',txt:'כפתור הנוכחות: לחיצה מחליפה בין «בבסיס» ל«לא בבסיס». כשמסמנים שלא בבסיס מבקשים סיבה, כמו חופשה או מחלה.'},
+  {sel:'[data-act=sold-edit]',txt:'«עריכת פרופיל» פותח את כל הפרטים: שם, טלפון, מספר אישי, אנשי קשר לחירום, פרופיל, טיפולים, תאריכים, דפ״ר, כיתה ומפקד אחראי.'},
+  {sel:'[data-act=toggle-cmts]',txt:'«הערות» מציג את כל ההערות על החייל, עם אפשרות לסנן לפי תווית ולהוסיף הערה חדשה.'},
+  {sel:'[data-act=cat-toggle]',txt:'כאן תוצאות החייל לפי קטגוריות. לחיצה פותחת את המשימות בקטגוריה עם הציונים והממוצע שלו.'},
+  {go:sheetGo(null,()=>{ACT['sold-new']()}),sel:'[data-f=fullName]',txt:'הוספת חייל חדש (מסך «חיילים», כפתור «חייל חדש»). שדות עם כוכבית הם חובה, ולכן שומרים רק אחרי שמילאתם אותם.'},
+  {sel:'[data-act=photo-pick]',txt:'אפשר להוסיף תמונה לחייל. היא מופיעה בעיגול ליד השם ברשימות.'},
+  {sel:'[data-f=squadId]',txt:'כיתה: בוחרים כיתה קיימת, או מוסיפים כיתה חדשה בכפתור «הוספה» שלידה.'},
+  {sel:'[data-f=isCommander]',txt:'סימון «מפקד» הופך את החייל למפקד. לחייל רגיל בוחרים «מפקד אחראי» מהרשימה.'}]),{id:'soldiers'}),
+ Object.assign(tk('📋','יצירת משימה','כל השדות והאפשרויות בהגדרת משימה',[
+  {go:sheetGo('tasks',()=>{ACT['task-new']()}),sel:'[data-f=name]',txt:'שם המשימה, למשל «ריצת 3 ק״מ» או «מבחן נשק». זה השם שיופיע ביומן ובטבלאות.'},
+  {sel:'[data-f=categoryId]',txt:'קטגוריה: מקבצת משימות דומות (ציונים, כושר ומשמעת). אפשר ליצור קטגוריה חדשה במקום עם «הוספה».'},
+  {sel:'[data-f=startDate]',txt:'תאריך התחלה וסיום. משימה של יום אחד מקבלת את אותו תאריך בשניהם.'},
+  {sel:'[data-f=repeat]',txt:'חזרה: ללא חזרה, כל יום, כל שבוע, כל שבועיים או כל חודש. משימה חוזרת מופיעה בכל מועד, ולכל מועד תוצאות משלו.'},
+  {sel:'[data-f=commanderId]',txt:'מפקד אחראי: מי שמנהל את המשימה. הוא מופיע בכרטיס המשימה.'},
+  {sel:'[data-act=task-all]',txt:'שיוך חיילים: «בחירת כולם» ו«ניקוי» מסמנים או מנקים את כולם.'},
+  {sel:'[data-act=task-squad]',txt:'לחיצה על כיתה מוסיפה או מסירה את כל חיילי הכיתה. «תוספת מפקדים» מצרפת גם את המפקדים.'},
+  {sel:'[data-f=primaryName]',txt:'שם המדד הראשי, למשל «ריצה». הוא יופיע בראש עמודת התוצאה בטבלת ההזנה, במקום המילה «בוצע».'},
+  {sel:'[data-f=startTime]',txt:'שעת התחלה וסיום אופציונליות. משימה עם שעה מופיעה גם בלוז היומי.'},
+  {sel:'[data-act=seg]',txt:'סוג תוצאה: «ציון» (מספר), «כן/לא» (בוצע או לא), או «זמן» (דקות ושניות). הסוג קובע איך מזינים ומה נחשב מעבר.'},
+  {sel:'[data-f=minScore]',txt:'ציון מינימלי למעבר. משימה עם ציון תסמן אוטומטית «עבר» או «נכשל». אם משאירים ריק, אין סימון.'},
+  {sel:'[data-f=totalQuestions]',txt:'מספר שאלות: מאפשר להזין לכל חייל אילו שאלות נכשל, ולראות איפה הכיתה מתקשה.'},
+  {sel:'[data-act=m31-add]',txt:'מדדי הערכה נוספים: כל מדד שהוגדר במסך «מדדים» אפשר לצרף למשימה. אז מזינים לכל חייל כמה ערכים יחד.'},
+  {sel:'[data-f=display]',txt:'תצוגת תוצאות: עמודות, רשימה או עוגה. כך מוצגות התוצאות במסך המשימה.'},
+  {sel:'[data-f=description]',txt:'תיאור, מידע רלוונטי והערות הם טקסט חופשי שמופיע בכרטיס המשימה. שדות מותאמים נוספים אפשר להגדיר בהגדרות.'},
+  {sel:'[data-act=sheet-save]',txt:'«שמירה» יוצרת את המשימה. אפשר תמיד לערוך אותה אחר כך ב«עריכת משימה».'}]),{id:'task-create'}),
+ Object.assign(tk('✅','הזנת תוצאות למשימה','ציונים, כן/לא, זמנים, סינון ומיון',[
+  {go:goTab49('tasks'),sel:'[data-act=tview]',txt:'במסך המשימות בוחרים תצוגת יום או שבוע.'},
+  {sel:'[data-act=tpick]',txt:'בוחרים יום בשבוע, ומתחת מופיעות המשימות של אותו יום. החצים משני הצדדים מחליפים שבוע, «היום» חוזר להיום.'},
+  {sel:'[data-act=task-cat31]',txt:'סינון לפי קטגוריה: «הכול» או קטגוריה מסוימת.'},
+  {sel:'[data-act=task-open]',txt:'לחצו על משימה כדי לפתוח אותה ולהזין תוצאות.',when:()=>!!UI.tid},
+  {go:()=>{const t=Object.values(S.tasks).find(x=>x.resultType==='time')||firstTask49();if(t&&!UI.tid)ACT['task-open'](t.id,{dataset:{occ:t.startDate}})},sel:'[data-act=task-edit]',txt:'«עריכת משימה» משנה כל פרט בה. «שינוי מועד» מזיז את המשימה ליום אחר.'},
+  {sel:'[data-act=tdisplay]',txt:'כאן בוחרים איך להציג את התוצאות: עמודות, רשימה או עוגה.'},
+  {sel:'#cnt43',txt:'המונים מראים כמה נכשלו, כמה עוד לא הוזנו וכמה עברו, ומתעדכנים תוך כדי הזנה.'},
+  {sel:'[data-act=t43][data-id^=sort]',txt:'מיון: «לא עברו קודם» מציג בראש את מי שעוד לא ביצע. אפשר גם «עברו קודם» או לפי שם.'},
+  {sel:'[data-act=t43][data-id^=grp]',txt:'«חלוקה לפי כיתות» מקבצת את החיילים לפי כיתה, עם כותרת וספירה לכל כיתה.'},
+  {sel:'[data-act=t43][data-id^=flt]',txt:'מסנן: הכול, לא עברו או לא הוזן, ועברו. המספר בסוגריים הוא כמה חיילים בכל קבוצה.'},
+  {sel:'#page select',txt:'בחירת כיתה מציגה רק את חיילי הכיתה הזאת בטבלה.'},
+  {sel:'[id^=pf-]',txt:'בכל שורה מזינים את התוצאה של החייל: ציון, זמן בדקות ושניות, או בחירה של כן/לא. השמירה אוטומטית.'},
+  {go:()=>{const t=Object.values(S.tasks).find(x=>x.resultType==='bool');if(t){reset49();UI.tab='tasks';UI.tid=t.id;UI.occ=t.startDate;render()}},sel:'[data-act=bool-bulk]',txt:'במשימת כן/לא יש «כולם ביצעו» ו«כולם לא ביצעו». לוחצים על אחד, ואז מתקנים רק את היוצאים מן הכלל.'},
+  {sel:'[data-act=tn-add]',txt:'«הוסף הערה» מוסיפה הערה על המשימה עצמה, לדוגמה «ירד גשם». ההערות האלה נראות גם במסך ההערות, בסינון «הערות במשימות».'}]),{id:'results'}),
+ Object.assign(tk('📊','מדדים וממוצעים','ממוצעים לפי כיתה, קטגוריה ומשימה',[
+  {go:goTab49('metrics'),sel:'select',txt:'בוחרים כיתה כדי לראות ממוצעים רק עבורה, או «כל הכיתות».'},
+  {sel:'[data-act=mcat-open]',txt:'כל כרטיס הוא קטגוריה, עם מספר משימות ותוצאות. לחיצה פותחת את המשימות שלה ואת הממוצע של כל אחת.'},
+  {sel:'[data-act=metric-new]',txt:'«+ מדד» יוצר מדד הערכה חדש, למשל «הערכת מפקד».'},
+  {go:sheetGo('metrics',()=>{ACT['metric-new']()}),sel:'[data-f=name]',txt:'שם המדד: מה מודדים.'},
+  {sel:'[data-act=seg]',txt:'סוג ערך: «מספר» (ציון), «כן/לא», או «טקסט» (הערה חופשית). את המדד אפשר לצרף לכל משימה ביצירתה.'}]),{id:'metrics'}),
+ Object.assign(tk('🗒️','טבלת משימות (מטלות)','מטלות, דחיפות, קבוצות והשלמות',[
+  {go:()=>{reset49();UI.tab='todos';render()},sel:'[data-act=u34][data-id^=tf]',txt:'סינון לפי מצב: «פתוחות», «היסטוריה» (שהושלמו) או «הכול».'},
+  {sel:'[data-act=u32][data-id^=tc]',txt:'סינון לפי קטגוריה (תווית) כמו אזהרה, חיובי, רפואי.'},
+  {sel:'[data-act=u32][data-id^=tsq]',txt:'סינון לפי כיתה קשורה.'},
+  {sel:'[data-act=w-tog]',txt:'הלחיצה על ✓ מסמנת מטלה כבוצעה, והיא עוברת להיסטוריה. מטלה שבוצעה יוצאת מקבוצה אוטומטית.'},
+  {sel:'[data-act=urg-row]',txt:'🔥 «דחוף» מסמן מטלה כדחופה והיא עולה לראש הרשימה.'},
+  {sel:'[data-act=td-edit]',txt:'«עריכה» פותחת את המטלה לשינוי: כותרת, קטגוריה, כיתה, חיילים, תאריך ושעה.'},
+  {sel:'[data-act=w-sel]',txt:'«קישור מטלות» מאפשר לבחור כמה מטלות ולצרף אותן לקבוצה אחת. אפשר לבחור רק מטלות פתוחות.'},
+  {sel:'[data-act=grp-tog]',txt:'קבוצה מאוגדת מוצגת כשורה אחת. «פרוס» פותח את המטלות שבתוכה במקום, ו«אגוד» סוגר.'},
+  {sel:'[data-act=grp-open]',txt:'לחיצה על שם הקבוצה פותחת מסך קבוצה, עם סיכום וכל מה שבתוכה.'},
+  {sel:'[data-act=grp-edit]',txt:'«עריכה» של קבוצה: משנים שם, מוסיפים מטלות פתוחות או מסירים. מוצגות רק מטלות והערות פתוחות, עם תאריכים.'},
+  {sel:'[data-act=inc-tog]',txt:'«להשלמה»: מטלות שנוצרות לבד ממשימות שחסרות בהן תוצאות. «התעלם» מסיר אותן מהרשימה.'},
+  {sel:'[data-act=nf-tog]',txt:'«הפעלה» מדליקה התראות על מטלות במכשיר הזה, ו«הדגמת התראה» מראה איך הן נראות.'},
+  {go:sheetGo('todos',()=>{ACT['td-new']()}),sel:'[data-f=title]',txt:'מטלה חדשה: כותרת, מה צריך לבצע.'},
+  {sel:'[data-f=categoryId]',txt:'קטגוריה אופציונלית, ו«כיתה קשורה» לשיוך לכיתה.'},
+  {sel:'[data-act=tp-grp]',txt:'בחירת חיילים: לחצו על כיתה או על «מפקדים» כדי לבחור את כולם, או חפשו חייל בשם. הנבחרים מופיעים כצ׳יפים עם ✕ להסרה.'},
+  {sel:'[data-f=due]',txt:'תאריך יעד ושעה, אופציונליים. מטלה שהזמן שלה עבר מסומנת כ«באיחור».'},
+  {sel:'[data-act=urg-tog]',txt:'סימון «דחוף» מציג את המטלה ראשונה וגורם לה להיות בולטת.'}]),{id:'todos'}),
+ Object.assign(tk('📝','הערות','יומן הערות, תוויות וסטטוס טיפול',[
+  {go:()=>{reset49();UI.tab='notes';render()},sel:'[data-act=n-mode]',txt:'«יום בודד» מציג יום אחד, ו«טווח תאריכים» מציג כמה ימים ברצף.'},
+  {sel:'[data-act=n-day]',txt:'החצים עוברים יום אחורה או קדימה. אפשר גם לבחור תאריך בשדה שביניהם, כולל תאריכים בעבר.'},
+  {sel:'[data-act=u32][data-id^=nview]',txt:'סינון לפי כיתה, עם מספר ההערות בכל כיתה.'},
+  {sel:'select',txt:'סינון לפי חייל מסוים.'},
+  {sel:'[data-act=u32][data-id^=ncat]',txt:'סינון לפי תווית (אזהרה, חיובי, רפואי), או «הערות במשימות» שמציג הערות שנכתבו על משימות.'},
+  {go:sheetGo('notes',()=>{ACT['n-new']()}),sel:'[data-act=tp-grp]',txt:'הערה חדשה: בוחרים חייל אחד או כמה. לחצו על כיתה כדי לבחור את כולה. החיפוש נשאר פתוח, כך שאפשר לבחור עוד שמות ברצף.'},
+  {sel:'[data-f=labelId]',txt:'תווית: מסווגת את ההערה. אפשר להוסיף תווית חדשה במקום.'},
+  {sel:'[data-f=status]',txt:'סטטוס: «לטיפול» מעביר את ההערה לטבלת המשימות כמשימה לטיפול. «טופל» מוציא אותה משם ומאפשר לרשום סיכום.'},
+  {sel:'[data-f=text]',txt:'כאן כותבים את ההערה עצמה.'},
+  {sel:'[data-act=urg-tog]',txt:'דחוף: מסמן את ההערה כדחופה ומעלה אותה ברשימת הטיפול.'}]),{id:'notes'}),
+ Object.assign(tk('🗂️','טבלת מידע','עמודות, סינון, עדכון קבוצתי וייצוא',[
+  {go:()=>{reset49();UI.tab='vtable';render()},sel:'select',txt:'בוחרים כיתה כדי להציג רק את חייליה.'},
+  {sel:'[data-act=col32]',txt:'בוחרים אילו עמודות להציג על ידי לחיצה על השדות: טלפון, מספר אישי, כיתה, תאריך גיוס ועוד. עמודת השם תמיד נשארת.'},
+  {sel:'[data-act=xcol-new]',txt:'«עמודה לטבלה בלבד» מוסיפה עמודה משלכם, למשל «מידת נעליים», שמוזנת ישירות בטבלה.'},
+  {sel:'[data-act=v-all]',txt:'«בחירת כולם» מסמנת את כל החיילים שמוצגים. אפשר גם לסמן בתיבות הסימון בכל שורה.'},
+  {sel:'[data-act=v-bulk]',txt:'«עדכון הנבחרים» משנה שדה אחד לכל הנבחרים יחד. אי אפשר לעדכן שם בצורה קבוצתית, כדי לא למחוק שמות בטעות.'},
+  {sel:'[data-act=v-xl]',txt:'«ייצוא לאקסל» מוריד את הטבלה כפי שהיא מוצגת, כולל הסינון והעמודות שבחרתם.'},
+  {sel:'[data-act=v-prof]',txt:'לחיצה על שם חייל פותחת את הפרופיל שלו. לחיצה על ערך בטבלה (בעמודות שניתנות לעריכה) מאפשרת לשנות אותו.'}]),{id:'vtable'}),
+ Object.assign(tk('📦','לוגיסטיקה וציוד','פריטים, קטגוריות, מלאי, חוסרים ובלאי',[
+  {go:()=>{reset49();UI.tab='vgear';render()},sel:'[data-act=g-assign]',txt:'«פריט חדש» הוא מסך אחד להוספת פריט: שם, קטגוריה, כמות במלאי, כמות לכל חייל, ולמי להקצות.'},
+  {sel:'[data-act=gl-open]',txt:'«רשימת ציוד» מציגה את כל הפריטים והסטטוס שלהם.'},
+  {sel:'[data-act=gcat-new]',txt:'«קטגוריה חדשה» יוצרת קבוצת פריטים, כמו נשק או ציוד אישי.'},
+  {sel:'[data-act=g-tpl]',txt:'«תבניות» מאפשרות להקצות סט פריטים קבוע לחיילים בבת אחת.'},
+  {sel:'[data-act=gx-open]',txt:'«ייצוא לאקסל» מוריד טבלת ציוד.'},
+  {sel:'[data-act=gi]',txt:'הכרטיסים האלה מסכמים חוסרים ובלאי. לחיצה פותחת רשימה של החיילים שיש להם בעיה.'},
+  {sel:'[data-act=u32][data-id^=gm]',txt:'מעבר בין תצוגה «לפי חייל» לתצוגת «קטגוריות».'},
+  {sel:'.sbox43,input[placeholder]',txt:'חיפוש לפי חייל או פריט. הוא מסנן בזמן ההקלדה.'},
+  {sel:'[data-act=u32][data-id^=gf]',txt:'סינון לפי סטטוס: חוסר, שבור או תקין, ועוד סינון לפי כיתה.'},
+  {sel:'[data-act=g-open]',txt:'לחיצה על חייל פותחת את הציוד שלו: סטטוס לכל פריט, הערות והיסטוריה.'},
+  {go:sheetGo('vgear',()=>{ACT['g-assign']()}),sel:'[data-f=name]',txt:'שם הפריט, למשל «אפוד קרמי».'},
+  {sel:'[data-f=cat]',txt:'קטגוריה: בוחרים קיימת או יוצרים חדשה.'},
+  {sel:'[data-f=stock]',txt:'כמות כוללת במלאי. אי אפשר להקצות יותר ממה שיש.'},
+  {sel:'[data-f=qty]',txt:'כמות לכל חייל. אם כל חייל מקבל יותר מיחידה אחת, כותבים כאן את המספר.'},
+  {sel:'[data-act=gn43-grp]',txt:'למי להקצות: כולם, מפקדים או כיתה שלמה. הסיכום בתחתית מראה כמה נשארו במלאי.'}]),{id:'gear'}),
+ Object.assign(tk('🗓️','לוז יומי','לוז, גרף צל ומשימות אישיות',[
+  {go:goTab49('day43'),sel:'.seg',txt:'שלוש לשוניות: «לוז» (רשימת היום), «גרף צל» (ציר שעות) ו«משימות» (רשימת משימות אישית).'},
+  {sel:'[data-act=day-prev]',txt:'החצים עוברים בין ימים, ו«חזרה להיום» מחזיר להיום.'},
+  {sel:'.dl43',txt:'כל משימה, מטלה ואירוע של היום, לפי שעה. לחיצה פותחת מסך שבו מוסיפים מלל חופשי לפריט.'},
+  {sel:'[data-act=day-new]',txt:'«אירוע» מוסיף אירוע אישי, עם שם, תאריך, שעת התחלה ושעת סיום. אפשר לערוך ולמחוק אותו.'},
+  {go:()=>{U32.dayV='g';render()},sel:'.gz43',txt:'גרף צל: ציר שעות עם בלוק לכל פריט. קו אדום מסמן את השעה עכשיו. בלוקים שחופפים מוצגים זה לצד זה.'},
+  {sel:'[data-act=day-item][data-id=day]',txt:'«מלל כללי ליום» הוא מקום לכל מה שלא קשור לשעה מסוימת.'},
+  {go:()=>{U32.dayV='t';render()},sel:'#gtnew',txt:'משימות אישיות בסגנון Google Tasks. כותבים משימה ולוחצים Enter להוספה מהירה.'},
+  {sel:'[data-act=gt-due]',txt:'בוחרים תאריך להוספה: ללא, היום או מחר. «סדר שלי» או «לפי תאריך» קובעים את המיון.'},
+  {sel:'[data-act=gt-star]',txt:'כוכב מסמן משימה חשובה. הלשונית «מסומנות» מרכזת אותן.'},
+  {sel:'[data-act=gt-open]',txt:'לחיצה על משימה פותחת פרטים: תיאור, תאריך יעד, שעה (משימה עם שעה הופכת לבלוק בלוז), רשימה ותתי משימות.'},
+  {sel:'[data-act=gt-list-new]',txt:'«רשימה חדשה» יוצרת רשימת משימות נוספת. כל חשבון רואה רק את המשימות והלוז שלו.'}]),{id:'day'}),
+ Object.assign(tk('🔔','התראות','מי מקבל, על מה, מתי ובאיזה טלפון',[
+  {go:goTab49('alerts'),sel:'[data-act=n41-pend]',txt:'«אישור התראות» מאשר התראות שממתינות במכשיר הזה.'},
+  {sel:'[data-act=n41-set]',txt:'«הגדרות התראות» קובע לכל כתובת מייל על מה היא מקבלת: הכול, קטגוריות מסוימות, כיתות או חיילים, ובאילו שלבים לפני המועד (שבוע, יום, שעה ועוד).'},
+  {sel:'#pn44',txt:'«התראות לטלפון»: מפעילים פעם אחת בכל מכשיר, ואז ההתראות מגיעות גם כשהאפליקציה סגורה. באייפון חייבים קודם להוסיף את האפליקציה למסך הבית.'},
+  {sel:'[data-act=pn-test]',txt:'«בדיקת תצוגה» מראה איך תיראה התראה במכשיר.'},
+  {sel:'[data-act=pn-quiet]',txt:'שעות שקט: בטווח השעות שתבחרו לא נשלחות התראות. מה שהגיע בינתיים יישלח כשהשקט נגמר.'}]),{id:'alerts'}),
+ Object.assign(tk('⚙️','הגדרות, גיבוי ואבטחה','שדות מותאמים, כיתות, קטגוריות וגיבוי',[
+  {go:()=>{reset49();UI.tab='settings';render()},sel:'[data-act=custom-add]',txt:'«שדה מותאם» מוסיף שדה משלכם לפרופיל החייל או להגדרת משימה.'},
+  {sel:'[data-act=item-rename]',txt:'כיתות, קטגוריות ותוויות: אפשר לשנות שם ולמחוק. בתחתית כל רשימה מוסיפים חדשה.'},
+  {sel:'[data-act=exp-go]',txt:'ייצוא לאקסל של התוצאות לפי טווח תאריכים, קטגוריה, משימה וכיתה.'},
+  {sel:'[data-act=backup]',txt:'«הורדת גיבוי» שומרת קובץ עם כל הנתונים. מומלץ לשמור גיבוי מדי פעם.'},
+  {sel:'[data-act=restore]',txt:'«שחזור מקובץ» טוען גיבוי שנשמר בעבר.'},
+  {sel:'[data-act=sec-lock]',txt:'«נעילה עכשיו» נועלת את האפליקציה. «שינוי קוד» ו«קוד שחזור חדש» מנהלים את הקוד, ואפשר להפעיל טביעת אצבע.'},
+  {sel:'[data-act=fb-signout]',txt:'«יציאה מהחשבון» מנתקת את חשבון Google במכשיר הזה.'},
+  {sel:'[data-act=sample-clear]',txt:'«מחיקת נתוני הדוגמה» מסירה את נתוני ההדגמה אם טענתם אותם.'}]),{id:'settings'}),
+ Object.assign(tk('📅','שבועות וייצוא','הגדרת שבועות וייצוא נתונים',[
+  {go:()=>{reset49();UI.tab='weeks';render()},sel:'#page',txt:'מסך השבועות מגדיר שבועות לפי סוג, כמו אימון או שבוע יר״ק, עם תיאור וקישורים לקבצים. השבוע מופיע גם ביומן המשימות.'},
+  {go:sheetGo('weeks',()=>{ACT['week-new']()}),sel:'[data-f=type]',txt:'סוג השבוע: בוחרים סוג קיים או מוסיפים סוג חדש.'},
+  {sel:'[data-f=start]',txt:'תאריכי התחלה וסיום של השבוע.'},
+  {sel:'[data-act=wl-add]',txt:'אפשר לצרף קישורים לקבצים, כמו מערך שיעור או פקודה.'},
+  {go:()=>{reset49();UI.tab='export';render()},sel:'[data-act=exp-range]',txt:'ייצוא: בוחרים טווח תאריכים מהיר (השבוע, החודש, הכול) או תאריכים משלכם.'},
+  {sel:'[data-act=x-prev]',txt:'כל קטגוריה היא גיליון באקסל. לחיצה על שם מציגה תצוגה מקדימה.'},
+  {sel:'[data-act=exp-go]',txt:'«הורדת קובץ Excel» יוצרת את הקובץ עם הגיליונות שבחרתם.'}]),{id:'export'})
+];
+
+function tourStart49(id){const T=TOURS49.find(x=>x.id===id);if(!T)return;try{closeSheet()}catch(e){}Object.assign(TOUR49,{on:true,id,steps:T.steps,i:-1});tourGo49(0)}
+function tourGo49(i){const T=TOUR49;if(i<0)i=0;if(i>=T.steps.length)return tourEnd49(true);T.i=i;T.fresh=true;const st=T.steps[i];if(!st.go){}else{try{closeSheet()}catch(e){}}try{st.go&&st.go()}catch(e){}tourDraw49();setTimeout(tourPos49,60);setTimeout(tourPos49,350)}
+function tourEnd49(done){TOUR49.on=false;const o=document.getElementById('tour49');if(o)o.remove();if(done){toast('סיימתם את המדריך 👏');}}
+function tourDraw49(){const T=TOUR49,st=T.steps[T.i];let o=document.getElementById('tour49');if(!o){o=document.createElement('div');o.id='tour49';document.body.appendChild(o)}
+ o.innerHTML=`<div class="th49"></div><div class="tt49" role="dialog" aria-live="polite"><div class="tc49">שלב ${T.i+1} מתוך ${T.steps.length}</div><div class="tx49">${esc(st.txt)}</div><div class="tb49"><button class="btn sm ghost" data-act="tour-end">סגירה</button><span style="flex:1"></span>${T.i>0?'<button class="btn sm" data-act="tour-prev">הקודם</button>':''}<button class="btn sm primary" data-act="tour-next">${T.i===T.steps.length-1?'סיום':st.when?'דלגו ›':'הבא ›'}</button></div></div>`}
+function tourPos49(){const T=TOUR49;if(!T.on)return;const st=T.steps[T.i],o=document.getElementById('tour49');if(!o)return;const hole=o.querySelector('.th49'),tip=o.querySelector('.tt49'),e=el49(st.sel);
+ if(e&&T.fresh){T.fresh=false;const r0=e.getBoundingClientRect();if(r0.top<70||r0.bottom>innerHeight-90){e.scrollIntoView({block:'center'});}}
+ const vw=innerWidth,vh=innerHeight;
+ if(e&&e.id!=='page'){const r=e.getBoundingClientRect(),p=6;Object.assign(hole.style,{display:'block',left:Math.max(2,r.left-p)+'px',top:(r.top-p)+'px',width:Math.min(vw-4,r.width+2*p)+'px',height:(r.height+2*p)+'px'});o.style.background='transparent';
+  tip.style.left=tip.style.right='auto';tip.style.maxWidth=Math.min(vw-24,360)+'px';tip.style.left='12px';tip.style.right='12px';tip.style.margin='0 auto';tip.style.width='auto';
+  if(r.top>vh/2){tip.style.top='auto';tip.style.bottom=(vh-r.top+p+10)+'px'}else{tip.style.bottom='auto';tip.style.top=Math.min(vh-170,r.bottom+p+10)+'px'}}
+ else{hole.style.display='none';o.style.background='rgba(15,23,42,.55)';tip.style.top='auto';tip.style.bottom='24px';tip.style.left='12px';tip.style.right='12px';tip.style.margin='0 auto'}}
+ACT['tour-start']=id=>tourStart49(id);ACT['tour-next']=()=>tourGo49(TOUR49.i+1);ACT['tour-prev']=()=>tourGo49(TOUR49.i-1);ACT['tour-end']=()=>tourEnd49(false);
+const ctx49=()=>{const t=UI.tab;if(UI.tid)return 'results';if(UI.sid)return 'soldiers';return {soldiers:'soldiers',tasks:'results',metrics:'metrics',todos:'todos',notes:'notes',vtable:'vtable',vgear:'gear',day43:'day',alerts:'alerts',settings:'settings',weeks:'export',export:'export',manage:'start'}[t]||''};
+ACT['guide-open']=()=>{if(SH&&SH.kind==='guide49'){closeSheet();return}if(TOUR49.on)tourEnd49(false);try{closeSheet()}catch(e){}U32.gctx=ctx49();openSheet('guide49',{})};
+SHEETS.guide49={html:()=>guideView49()};
+function guideView49(){return `<h2>מדריך שימוש</h2><p class="small muted">בחרו נושא. המדריך מסמן לכם על המסך עצמו איפה ללחוץ, ואפשר גם ללחוץ בעצמכם על האלמנט המסומן.</p>${U32.gctx&&TOURS49.find(t=>t.id===U32.gctx)?`<div class="small muted" style="margin:6px 2px">מומלץ למסך שבו הייתם:</div>`:''}${[...TOURS49].sort((a,b)=>(b.id===U32.gctx)-(a.id===U32.gctx)).map(t=>`<button class="card" data-act="tour-start" data-id="${t.id}" style="width:100%;display:flex;gap:14px;align-items:center;text-align:start;cursor:pointer;margin-bottom:10px"><span style="font-size:1.8rem">${t.icon}</span><span style="flex:1"><b>${esc(t.title)}</b><div class="small muted">${esc(t.desc)} · ${t.steps.length} שלבים</div></span><span class="muted">התחלה ‹</span></button>`).join('')}<button class="btn" data-act="sheet-close" style="width:100%">סגירה</button>`}
+/* ---- C. real history for "back" ---- */
+const NAV={stack:[],cur:null,restoring:false};
+const UIK=['tab','sid','tid','occ','mcat','mtid','fromSid'],UK=['gsid','gview','gitem','gic','gid','dayV','gi','gm'];
+const snap49=()=>({ui:Object.fromEntries(UIK.map(k=>[k,UI[k]])),u:Object.fromEntries(UK.map(k=>[k,U32[k]])),gp:(typeof gearPerson!=='undefined'?gearPerson:'')});
+NAV.pop=()=>{const s=NAV.stack.pop();if(!s)return false;if(TOUR49.on)tourEnd49(false);NAV.restoring=true;Object.assign(UI,s.ui);Object.assign(U32,s.u);try{gearPerson=s.gp}catch(e){}render();toTop();return true};
+window.addEventListener('popstate',()=>{if(NAV.stack.length)NAV.pop()});
+['back32','back31','sold-back','task-back','mcat-back','mtask-back','grp-back','gitem-back'].forEach(n=>{const o=ACT[n];if(typeof o!=='function')return;ACT[n]=function(...a){if(NAV.stack.length&&!TOUR49.on){history.back();return}return o.apply(ACT,a)}});
+/* ---- wiring: tiles, screens, banner, floating help button ---- */
+{const m0=manageView;manageView=function(){return m0().replace(/<button class="tile32" data-act="go34" data-id="(alerts|weeks|export)"[\s\S]*?<\/button>/g,'')}}
+{const st=document.createElement('style');st.textContent=`#tour49{position:fixed;inset:0;z-index:99999;pointer-events:none}.th49{position:fixed;display:none;border-radius:14px;border:3px solid #fbbf24;box-shadow:0 0 0 9999px rgba(15,23,42,.62);pointer-events:none;transition:all .18s}.tt49{position:fixed;pointer-events:auto;background:#fff;color:#0f172a;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:360px}.tc49{font-size:.75rem;color:#64748b;margin-bottom:4px;font-weight:700}.tx49{font-size:1rem;line-height:1.5}.tb49{display:flex;gap:8px;align-items:center;margin-top:12px}#gfab49{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#4f46e5;color:#fff;font-size:1.15rem;font-weight:800;box-shadow:0 4px 14px rgba(79,70,229,.4);cursor:pointer}.row49{display:flex;gap:8px;flex-wrap:wrap}.pend49b.sm49{width:auto;display:inline-flex;padding:6px 12px;margin:0 0 8px;border-radius:999px;font-size:.85rem}.pend49b.wk49{background:#f1f5f9;border-color:#e2e8f0;color:#334155}.pend49b.none49{background:#f8fafc;border-color:#e2e8f0;color:#64748b}.set49{margin:8px 0 4px}.pend49b{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;cursor:pointer;width:100%;font:inherit;text-align:start}`;document.head.appendChild(st);
+ const b=document.createElement('button');b.id='gfab49';b.setAttribute('data-act','guide-open');b.setAttribute('aria-label','מדריך שימוש');b.textContent='?';document.body.appendChild(b)}
+{const r0=render;render=function(){r0();if(!ready())return;
+  if(UI.tab==='pend49'){const pg=$('#page'),y=window.scrollY;pg.innerHTML=pendView49();pg.dataset.tab='pend49';window.scrollTo(0,y)}
+  else if(UI.tab==='tasks'&&!UI.tid){const pg=$('#page');if(pg&&!pg.querySelector('.wk49')){const hh=`<div class="row49"><button class="pend49b wk49 sm49" data-act="go34" data-id="weeks"><b>📅 שבועות</b></button></div>`;const h1=pg.querySelector('h1');if(h1&&h1.parentNode===pg)h1.insertAdjacentHTML('afterend',hh);else pg.insertAdjacentHTML('afterbegin',hh)}}
+  else if(UI.tab==='todos'){const n=pend49().length,pg=$('#page');if(pg&&!pg.querySelector('.pd49')){const hh=`<div class="row49"><button class="pend49b sm49 pd49${n?'':' none49'}" data-act="go34" data-id="pend49"><b>⏳ ממתינות להזנה${n?' ('+n+')':''}</b></button></div>`;const h1=pg.querySelector('h1');if(h1&&h1.parentNode===pg)h1.insertAdjacentHTML('afterend',hh);else pg.insertAdjacentHTML('afterbegin',hh)}}
+  else if(UI.tab==='settings'){const pg=$('#page');if(pg&&!pg.querySelector('.set49')){const h=`<div class="set49"><button class="pend49b wk49" data-act="go34" data-id="alerts"><b>🔔 התראות</b><span>תזכורות לפני משימות, לפי מייל ולטלפון ‹</span></button><button class="pend49b wk49" data-act="go34" data-id="export"><b>📤 ייצוא לאקסל</b><span>קטגוריה, משימה או חיילים ‹</span></button></div>`;const h1=pg.querySelector('h1'),sb=h1&&h1.nextElementSibling&&h1.nextElementSibling.classList.contains('sub')?h1.nextElementSibling:h1;if(sb&&sb.parentNode===pg)sb.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('afterbegin',h)}}
+  /* history tracking (must stay last) */
+  const s=snap49(),k=JSON.stringify(s);
+  if(NAV.cur===null)NAV.cur={s,k};
+  else if(k!==NAV.cur.k){if(!NAV.restoring){NAV.stack.push(NAV.cur.s);if(NAV.stack.length>60)NAV.stack.shift();try{history.pushState({n:NAV.stack.length},'')}catch(e){}}NAV.cur={s,k}}
+  NAV.restoring=false;
+  /* tour */
+  if(TOUR49.on){const st=TOUR49.steps[TOUR49.i];if(st&&st.when&&st.when()){setTimeout(()=>tourGo49(TOUR49.i+1),250)}else setTimeout(tourPos49,60)}
+}}
+window.addEventListener('resize',()=>tourPos49());
+/* ---- comment sheet: only «לטיפול» / «טופל» ---- */
+{const h0=SHEETS.comment.html;SHEETS.comment.html=d=>h0(d).replace(/<select data-f="status"([^>]*)>[\s\S]*?<\/select>/,(m,a)=>`<select data-f="status"${a}>${vopt(['לטיפול','טופל'].map(s=>[s,s]),st43(d.status))}</select>`)}
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
