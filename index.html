@@ -2502,6 +2502,54 @@ window.addEventListener('resize',()=>tourPos49());
 /* ---- comment sheet: only «לטיפול» / «טופל» ---- */
 {const h0=SHEETS.comment.html;SHEETS.comment.html=d=>h0(d).replace(/<select data-f="status"([^>]*)>[\s\S]*?<\/select>/,(m,a)=>`<select data-f="status"${a}>${vopt(['לטיפול','טופל'].map(s=>[s,s]),st43(d.status))}</select>`)}
 
+/* ===== v54: comment alerts + daily open-items reminder ===== */
+/* 1. stamp meaningful comment changes so the phone sender can see them */
+{const p0=put;put=function(col,obj,silent){
+  if(col==='comments'&&obj&&!obj.sample){const o=S.comments[obj.id];let k='';
+    if(!o)k='new';
+    else if(o!==obj){
+      if((o.text||'')!==(obj.text||'')||(o.title||'')!==(obj.title||'')||(o.summary||'')!==(obj.summary||'')||(o.labelId||'')!==(obj.labelId||''))k='edit';
+      else if((o.status||'')!==(obj.status||''))k='status';
+      else if(cSids32(obj).length>cSids32(o).length)k='edit'}
+    if(k){obj.upd=Date.now();obj.updBy=me41();obj.updKind=k}}
+  return p0(col,obj,silent)}}
+
+/* 2. per-account options in the "who gets what" sheet */
+{const eh=ACT['ac41-edit'];ACT['ac41-edit']=em=>{eh(em);const a=rule41(em);if(SH&&SH.kind==='acc41'){SH.d.cm=!!a.cm;SH.d.dl=!!a.dl;SH.d.dlT=a.dlT||'09:00';drawSheet()}};
+ ACT['ac54-tg']=k=>{if(SH&&SH.kind==='acc41'){SH.d[k]=!SH.d[k];drawSheet()}};
+ const h0=SHEETS.acc41.html;
+ SHEETS.acc41.html=d=>h0(d).replace('<div class="actions">',`<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0"><b>💬 הערות</b>
+  <button class="btn ${d.cm?'primary':''}" style="width:100%;margin-top:8px" data-act="ac54-tg" data-id="cm">${d.cm?'✓ ':''}התראה לטלפון על כל הערה חדשה או מעודכנת</button>
+  <p class="small muted" style="margin:6px 0 0">לפי הבחירה למעלה (נושא, כיתה או חייל). לא תישלח התראה על הערה שהמשתמש כתב בעצמו.</p></div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0"><b>⏰ תזכורת יומית על משימות שלא טופלו</b>
+  <button class="btn ${d.dl?'primary':''}" style="width:100%;margin-top:8px" data-act="ac54-tg" data-id="dl">${d.dl?'✓ ':''}תזכורת יומית באפליקציה ובטלפון</button>
+  ${d.dl?`<label class="f">שעה</label><input type="time" dir="ltr" data-f="dlT" value="${esc(d.dlT||'09:00')}">`:''}
+  <p class="small muted" style="margin:6px 0 0">בשעה שנבחרה תופיע התראה אם נשארו פריטים פתוחים בטבלת המשימות (מטלות והערות), לפי הבחירה למעלה.</p></div><div class="actions">`);
+ const s0=SHEETS.acc41.save;
+ SHEETS.acc41.save=d=>{const ok=s0(d);if(ok){const c=nCfg41(),a=(c.acc||[]).find(x=>String(x.email).toLowerCase()===String(d.email).toLowerCase());if(a){a.cm=!!d.cm;a.dl=!!d.dl;a.dlT=/^\d\d:\d\d$/.test(d.dlT||'')?d.dlT:'09:00';saveSettings()}}return ok}}
+
+/* summary next to each account in the alerts screen */
+{const av=alertsView41;alertsView41=function(){const h=av();return h.replace(/(<b class="small" dir="ltr"[^>]*>)([^<]*)(<\/b><span class="small muted">)([^<]*)(<\/span>)/g,(m,a,em,b,nm,c)=>{const r=rule41(em.trim());return a+em+b+nm+(r.cm?' · 💬 הערות':'')+(r.dl?' · ⏰ '+(r.dlT||'09:00'):'')+c})}}
+
+/* 3. daily reminder inside the app */
+const relDl54=(it,a)=>{if(a.all)return true;if(it.cat&&(a.topics||[]).includes(it.cat))return true;if(it.sq&&(a.sqs||[]).includes(it.sq))return true;
+  if((it.sqs||[]).some(q=>(a.sqs||[]).includes(q)))return true;return (it.sids||[]).some(i=>(a.sids||[]).includes(i))};
+const dlKey54=()=>'dl54|'+me41();
+function showDaily54(items){document.getElementById('nf34')?.remove();const b=document.createElement('div');b.id='nf34';b.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));inset-inline:12px;z-index:99';
+  const top=items.slice(0,5).map(i=>`<li style="margin:2px 0">${esc(String(i.title).slice(0,70))}</li>`).join('');
+  b.innerHTML=`<div style="background:rgba(255,255,255,.98);border:1px solid #e2e8f0;border-radius:20px;padding:14px 16px;box-shadow:0 14px 40px rgba(15,23,42,.28);max-width:460px;margin:0 auto"><div class="between32"><b>⏰ תזכורת יומית</b><button class="iconbtn32" data-act="nf-close" aria-label="סגירה">✕</button></div><p style="margin:8px 0 4px">${items.length===1?'יש משימה אחת שטרם טופלה':'יש '+items.length+' משימות שטרם טופלו'}</p><ul style="margin:0 0 10px;padding-inline-start:20px" class="small">${top}${items.length>5?`<li>ועוד ${items.length-5}…</li>`:''}</ul><button class="btn sm primary" data-act="go34" data-id="todos">פתיחת טבלת המשימות</button></div>`;document.body.appendChild(b)}
+function tickDaily54(){if(!ready()||!me41()||document.hidden)return;const a=rule41(me41());if(!a.dl)return;
+  const [h,m]=String(a.dlT||'09:00').split(':').map(Number),n=new Date();if(n.getHours()*60+n.getMinutes()<h*60+m)return;
+  let last=tickDaily54.mem[dlKey54()]||'';try{last=last||localStorage.getItem(dlKey54())||''}catch(e){}if(last===todayStr())return;
+  const items=openItems34().filter(i=>relDl54(i,a));
+  if(!items.length)return;
+  tickDaily54.mem[dlKey54()]=todayStr();try{localStorage.setItem(dlKey54(),todayStr())}catch(e){}
+  showDaily54(items)}
+tickDaily54.mem={};
+setInterval(tickDaily54,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(tickDaily54,500)});
+{const r0=render;render=function(){r0();if(ready()&&me41()&&!tickDaily54.once){tickDaily54.once=true;setTimeout(tickDaily54,1500)}}}
+ACT['dl54-test']=()=>{const a=rule41(me41()),items=openItems34().filter(i=>relDl54(i,a));if(!items.length)return toast('אין פריטים פתוחים שמתאימים לך');showDaily54(items)};
+
 if(STANDALONE)secStart();else{render();boot()}
 </script>
 
