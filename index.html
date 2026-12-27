@@ -1562,7 +1562,7 @@ ACT['go-home']=()=>{closeSheet();ACT.tab('home');U32.gsid=null;U32.gcat=''};
 /* unified tasks */
 todosView=function(){
   const f=U32.tf,open=openItems34(),hist=doneItems34(),cats=Object.values(S.categories).sort(byName);
-  let l=f==='open'?open:f==='done'?hist:[...open,...hist];if(tcs56().length)l=l.filter(i=>tcs56().includes(i.cat));if(tsqs56().length)l=l.filter(i=>tsqs56().some(q=>i.sqs?i.sqs.includes(q):(i.sid?(S.soldiers[i.sid]||{}).squadId:i.sq)===q));
+  let l=f==='open'?open:f==='done'?hist:[...open,...hist];if(U32.tc)l=l.filter(i=>i.cat===U32.tc);if(U32.tsq)l=l.filter(i=>(i.sqs?i.sqs.includes(U32.tsq):(i.sid?(S.soldiers[i.sid]||{}).squadId:i.sq)===U32.tsq));
   const done=new Set(hist.map(i=>i.k+i.id)),seg=(k,n)=>`<button data-act="u34" data-id="tf|${k}" aria-pressed="${f===k}" style="--c:#4f46e5">${n}</button>`;
   const od=open.filter(i=>(i.k==='task'&&taskOverdue34(i.t))||(i.k==='todo'&&i.due&&i.due<todayStr())).length;
   return `<h1>טבלת משימות</h1><p class="sub">מטלות והערות שלא טופלו — עד שמסמנים בוצע.</p>
@@ -1570,12 +1570,13 @@ todosView=function(){
   <div class="card"><div class="between32"><div><b>התראה כל חצי שעה</b><div class="small muted">מופיעה כל עוד האפליקציה פתוחה ויש משימות שלא בוצעו</div></div><button class="btn sm ${notif34.on?'primary':''}" data-act="nf-tog">${notif34.on?'פעילה ✓':'הפעלה'}</button></div><div class="row32" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="nf-demo">הדגמת התראה</button></div></div>
   ${v3write()?`<div class="between32" style="margin-top:14px"><span class="small muted">קבוצות: מארגנות כמה מטלות קשורות יחד</span><button class="btn sm ${U32.wsel?'primary':''}" data-act="w-sel">${U32.wsel?'סיום קישור':'🔗 קישור מטלות'}</button></div>`:''}
   <div class="seg" style="margin:10px 0 8px">${seg('open','פתוחות')}${seg('done','היסטוריה')}${seg('all','הכל')}</div>
-  ${filt56()}
+  ${chips32([['','כל הקטגוריות'],...Object.values(S.labels).sort(byName).map(c=>[c.id,c.name+(c.temp?' ⏳':''),colIn32(c.id,'labels')])],U32.tc,'tc')}
+  ${chips32([['','כל הכיתות'],...sqs32().map(q=>[q.id,q.name,colIn32(q.id,'squads')])],U32.tsq,'tsq')}
   ${U32.wsel?'<div class="card" style="background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6">סמנו את המטלות וההערות שרוצים לקשר, ואז לחצו על "קשר לקבוצה"</div>':''}
   ${(()=>{const gs=S.settings.todoGroups||[],out=[];gs.forEach(g=>{const m=l.filter(i=>i.grp===g.id);if(!m.length)return;const col=!U32.gexp.has(g.id);
     out.push(`<div class="card grp37"><div class="between32"><button class="nmb37" data-act="grp-open" data-id="${g.id}" style="flex:1"><b style="font-size:1.05rem">📁 ${esc(g.name)}</b> <span class="chip" style="background:#ede9fe;color:#6d28d9">${m.filter(i=>!done.has(i.k+i.id)).length} פתוחות מתוך ${m.length}</span></button><div class="row32" style="gap:6px"><button class="btn sm ${col?'':'primary'}" data-act="grp-tog" data-id="${g.id}">${col?'▾ פרוס':'▴ אגוד'}</button>${v3write()?`<button class="btn sm ghost" data-act="grp-edit" data-id="${g.id}">עריכה</button>`:''}</div></div>${col?'':`<div style="margin-top:10px">${m.map(i=>row34({...i,ing:1},done.has(i.k+i.id))).join('')}</div>`}</div>`)});
     const rest=l.filter(i=>!i.grp||!gs.find(g=>g.id===i.grp));return out.join('')+(rest.map(i=>row34(i,done.has(i.k+i.id))).join('')||(out.length?'':'<div class="empty">אין פריטים להצגה</div>'))})()}
-  ${(()=>{if(tcs56().length||U32.tf==='done')return '';const ig=new Set(S.settings.incIgn||[]),flt=i=>!tsqs56().length||tsqs56().some(q=>i.sqs.includes(q)),all=incItems34(),o=all.filter(i=>!ig.has(i.id)&&flt(i)),g=all.filter(i=>ig.has(i.id)&&flt(i)),op=U32.incOpen||(U32.incOpen=new Set());
+  ${(()=>{if(U32.tc||U32.tf==='done')return '';const ig=new Set(S.settings.incIgn||[]),flt=i=>!U32.tsq||i.sqs.includes(U32.tsq),all=incItems34(),o=all.filter(i=>!ig.has(i.id)&&flt(i)),g=all.filter(i=>ig.has(i.id)&&flt(i)),op=U32.incOpen||(U32.incOpen=new Set());
     const sec=(key,title,sub,list,bg,ign)=>list.length?`<div class="card" style="background:${bg}"><button class="nmb37" data-act="inc-tog" data-id="${key}" style="width:100%"><div class="between32"><div><b>${title}</b> <span class="chip">${list.length}</span><div class="small muted" style="margin-top:4px">${sub}</div></div><span class="muted">${op.has(key)?'▴':'▾'}</span></div></button>${op.has(key)?`<div style="margin-top:12px">${list.map(i=>row34({...i,ign},false)).join('')}</div>`:''}</div>`:'';
     return `<div style="margin-top:20px">${sec('inc','📋 להשלמה','משימות שחלק מהחיילים לא ביצעו — מופרד כדי לא להפריע למטלות',o,'#ecfeff',false)}${sec('ign','🚫 התעלמתי','משימות שסומנו כלא רלוונטיות — אפשר להחזיר',g,'#f8fafc',true)}</div>`})()}
   ${U32.wsel?`<div class="card" style="position:sticky;bottom:12px;z-index:6"><div class="between32"><b>נבחרו ${U32.wpick.size}</b><div class="row32" style="gap:8px;flex-wrap:wrap"><button class="btn sm primary" data-act="w-link">קשר לקבוצה</button><button class="btn sm" data-act="w-unlink">הוצא מקבוצה</button><button class="btn sm ghost" data-act="w-sel">סיום</button></div></div></div>`:v3write()?'<button class="btn primary fab" data-act="td-new">+ מטלה</button>':''}`};
@@ -2605,8 +2606,8 @@ function status54(){
   const rows=[];
   rows.push(perm==='granted'?['✅','הרשאת התראות בדפדפן','אושרה','']:perm==='denied'?['❌','הרשאת התראות בדפדפן','חסומה','פתחו את הגדרות האתר בדפדפן ואפשרו התראות, ואז סגרו ופתחו את האפליקציה מחדש']:perm==='unsupported'?['❌','הרשאת התראות בדפדפן','לא נתמכת במכשיר הזה',ios44()&&!standalone44()?'באייפון צריך להוסיף את האפליקציה למסך הבית ולפתוח משם':'הדפדפן לא תומך בהתראות Push']:['⚠️','הרשאת התראות בדפדפן','עדיין לא אושרה','לחצו «הפעלה במכשיר הזה» למטה ואשרו']);
   rows.push(!loaded?['⏳','המכשיר הזה רשום בשרת','בודק…','']:tokOk?['✅','המכשיר הזה רשום בשרת',al54.tokens.length>1?'כן ('+al54.tokens.length+' מכשירים לחשבון)':'כן','']:['❌','המכשיר הזה רשום בשרת','לא','לחצו «הפעלה במכשיר הזה» בכרטיס המכשיר למטה']);
-  rows.push(!loaded?['⏳','שרת השליחה (GitHub)','בודק…','']:!hb?['❌','שרת השליחה (GitHub)','לא נמצא','כנראה הקובץ push/send.js עדיין לא הועלה, או שהפעולה ב-GitHub לא רצה אף פעם. בדקו בלשונית Actions']:(hb.v||0)<55?['⚠️','שרת השליחה (GitHub)','רץ, אבל בגרסה ישנה','החליפו את push/send.js בגרסה החדשה']:age>25*6e4?['⚠️','שרת השליחה (GitHub)','לא רץ '+ago54(age),'ב-GitHub: Actions ← הפעולה ← Run workflow. אם היא כבויה, יש להפעיל אותה']:['✅','שרת השליחה (GitHub)','רץ '+ago54(age),hb.devices!==undefined?(hb.devices===1?'חשבון אחד רשום':hb.devices+' חשבונות רשומים'):'']);
-  const ok=perm==='granted'&&tokOk&&hb&&(hb.v||0)>=55&&age<=25*6e4;
+  rows.push(!loaded?['⏳','שרת השליחה (GitHub)','בודק…','']:!hb?['❌','שרת השליחה (GitHub)','לא נמצא','כנראה הקובץ push/send.js עדיין לא הועלה, או שהפעולה ב-GitHub לא רצה אף פעם. בדקו בלשונית Actions']:(hb.v||0)<55?['⚠️','שרת השליחה (GitHub)','רץ, אבל בגרסה ישנה','החליפו את push/send.js בגרסה החדשה']:age>100*6e4?['⚠️','שרת השליחה (GitHub)','לא רץ '+ago54(age),'ב-GitHub: Actions ← הפעולה ← Run workflow. אם היא כבויה, יש להפעיל אותה']:['✅','שרת השליחה (GitHub)','רץ '+ago54(age),hb.devices!==undefined?(hb.devices===1?'חשבון אחד רשום':hb.devices+' חשבונות רשומים'):'']);
+  const ok=perm==='granted'&&tokOk&&hb&&(hb.v||0)>=55&&age<=100*6e4;
   return {rows,ok,tokOk,perm,hb,loaded}}
 function statusCard54(){const s=status54(),t=al54.test,waiting=t&&!t.done,waitMs=waiting?Date.now()-t.ts:0;
   const tres=!t?'':t.done?(t.ok>0?`<p class="small" style="color:#15803d;margin:8px 0 0">✅ השרת שלח התראה ל-${t.ok} מכשירים ${t.at?ago54(Date.now()-t.at):''}. אם לא הגיעה למסך, הבעיה בהגדרות ההתראות של הטלפון.</p>`:`<p class="small" style="color:#b91c1c;margin:8px 0 0">❌ השרת לא הצליח לשלוח${t.err?': '+esc(t.err):''}. ${t.dead?'המכשיר נמחק כי הרישום פג, יש לרשום אותו שוב.':''}</p>`):'';
@@ -3112,6 +3113,11 @@ ACT['xcol-clean']=()=>{const L=(S.settings.tcols||[]).filter(c=>c.temp);if(!L.le
 {const h0=SHEETS.xcol.html,s0=SHEETS.xcol.save;
  SHEETS.xcol.html=d=>h0(d).replace('placeholder="לדוגמה: מידת נעליים">','placeholder="לדוגמה: מידת נעליים"><label class="f">סוג העמודה</label><select data-f="temp"><option value="0" '+(d.temp==='1'?'':'selected')+'>קבועה</option><option value="1" '+(d.temp==='1'?'selected':'')+'>חד־פעמית (אפשר למחוק בקלות)</option></select>').replace(/<b>([^<]*)<\/b><button class="iconbtn32" data-act="xcol-del"/g,(m,n)=>m);
  SHEETS.xcol.save=d=>{const before=(S.settings.tcols||[]).length,ok=s0(d);if(ok&&d.temp==='1'){const L=S.settings.tcols||[];if(L.length>before){L[L.length-1].temp=true;saveSettings()}}return ok}}
+
+/* ================= v60: הערה עם תאריך עתידי פועלת כמו מטלה (התראות "לפני") ================= */
+{const n0=nItems41;nItems41=function(){const o=n0();
+  openCm34().filter(c=>c.date&&c.date>todayStr()).forEach(c=>o.push({key:'cm|'+c.id,kind:'הערה',title:(c.title?c.title+' — ':'')+c.text,start:ms41(c.date,c.time||'09:00'),cat:c.labelId||'',sq:'',sids:cSids32(c)}));
+  return o}}
 
 if(STANDALONE)secStart();else{render();boot()}
 </script>
