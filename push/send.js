@@ -8,11 +8,12 @@
  */
 const crypto = require('crypto');
 const TZ = 'Asia/Jerusalem';
-const VERSION = 55;
+const VERSION = 60;
 const OFFS = [['w7', 7 * 864e5, 'בעוד שבוע'], ['d5', 5 * 864e5, 'בעוד 5 ימים'], ['d2', 2 * 864e5, 'בעוד יומיים'], ['d1', 864e5, 'בעוד יום'], ['h2', 2 * 36e5, 'בעוד שעתיים'], ['h1', 36e5, 'בעוד שעה']];
 const OPEN_ST = ['פתוח', 'בטיפול', 'לטיפול'];
 const DEFAULT_ALL = ['itayas2006@gmail.com'];
-const LADDER_WINDOW = 3 * 36e5, QUIET_WINDOW = 12 * 36e5, COMMENT_WINDOW = 6 * 36e5, DAILY_WINDOW = 3 * 36e5;
+// GitHub מריץ cron לפעמים רק כל כמה שעות, לכן החלונות רחבים: התראה שהוחמצה תישלח בהרצה הבאה (הדה-דופליקציה מונעת כפילויות)
+const LADDER_WINDOW = 12 * 36e5, QUIET_WINDOW = 12 * 36e5, COMMENT_WINDOW = 12 * 36e5, DAILY_WINDOW = 8 * 36e5;
 
 /* ---------- time helpers (Israel time) ---------- */
 function parts(ms) {
@@ -56,7 +57,7 @@ const nameOf = (sids, soldiers) => { const n = sids.map(i => (soldiers[i] || {})
 const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
 /* ---------- 1. countdown ladder ---------- */
-function ladderItems(d) {
+function ladderItems(d, now) {
   const o = [];
   (d.todos || []).filter(x => !x.done && x.due).forEach(x => o.push({
     key: 'todo|' + x.id, kind: 'מטלה', title: x.title, start: zoned(x.due, x.dueTime || '09:00'),
@@ -66,6 +67,11 @@ function ladderItems(d) {
     key: 'task|' + t.id, kind: 'משימה', title: t.name, start: zoned(t.startDate, t.startTime || '08:00'),
     cat: t.categoryId || '', sq: '', sids: t.soldierIds || []
   }));
+  const td = dayOf(now || Date.now());
+  (d.openComments || []).filter(c => OPEN_ST.includes(c.status) && c.date && c.date > td && d.soldiers[c.sid]).forEach(c => o.push({
+    key: 'cm|' + c.id, kind: 'הערה', title: (c.title ? c.title + ' — ' : '') + (c.text || ''), start: zoned(c.date, c.time || '09:00'),
+    cat: c.labelId || '', sq: '', sids: (c.sids && c.sids.length) ? c.sids : [c.sid]
+  }));
   return o;
 }
 function planLadder(d, email, now) {
@@ -73,7 +79,7 @@ function planLadder(d, email, now) {
   if (a.cd === false) return [];
   const offs = OFFS.filter(o => !n.offs || n.offs.includes(o[0]));
   const win = quiet && quiet.on ? QUIET_WINDOW : LADDER_WINDOW, out = [];
-  for (const it of ladderItems(d)) {
+  for (const it of ladderItems(d, now)) {
     if (it.start <= now || !relevant({ ...it, sqs: sqsOf(it.sids, d.soldiers) }, a)) continue;
     const passed = offs.map(o => ({ id: o[0], label: o[2], at: it.start - o[1] })).filter(s => s.at <= now);
     if (!passed.length) continue;
@@ -168,7 +174,13 @@ module.exports = { zoned, dayOf, inQuiet, ruleOf, relevant, planLadder, planComm
 /* ---------- Firebase I/O ---------- */
 async function main() {
   const admin = require('firebase-admin');
-  admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+  const raw = String(process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  if (!raw) { console.error('❌ הסוד FIREBASE_SERVICE_ACCOUNT ריק או לא קיים. Settings > Secrets and variables > Actions > New repository secret, והדביקו את כל קובץ ה-JSON של חשבון השירות.'); process.exit(1); }
+  let cred;
+  try { cred = JSON.parse(raw); } catch (e) { try { cred = JSON.parse(Buffer.from(raw, 'base64').toString('utf8')); } catch (e2) { console.error('❌ הסוד FIREBASE_SERVICE_ACCOUNT אינו JSON תקין. יש להדביק את כל תוכן הקובץ, מ-{ ועד }.'); process.exit(1); } }
+  if (!cred.private_key || !cred.client_email || !cred.project_id) { console.error('❌ ב-FIREBASE_SERVICE_ACCOUNT חסרים private_key / client_email / project_id. כנראה הודבק קובץ לא נכון (צריך את מפתח חשבון השירות, לא את firebase-config).'); process.exit(1); }
+  console.log('sender v' + VERSION + ', project ' + cred.project_id);
+  admin.initializeApp({ credential: admin.credential.cert(cred) });
   const db = admin.firestore(), now = Date.now();
   const state = { v: VERSION, ts: now, sent: 0, devices: 0, tests: 0, error: '' };
   try { await run(admin, db, now, state); }
@@ -210,7 +222,7 @@ async function run(admin, db, now, state) {
   const sd = await db.doc('settings/main').get(), settings = sd.exists ? sd.data() : {};
   const d = { settings, todos: await all('todos'), tasks: await all('tasks'), soldiers: map(await all('soldiers')), labels: map(await all('labels')), comments: [], openComments: [] };
   if (emails.some(e => ruleOf(settings, e).cm)) d.comments = (await db.collection('comments').where('upd', '>', now - QUIET_WINDOW).get()).docs.map(x => ({ id: x.id, ...x.data() }));
-  if (emails.some(e => dailyDue(settings, e, now))) d.openComments = (await db.collection('comments').where('status', 'in', OPEN_ST).get()).docs.map(x => ({ id: x.id, ...x.data() }));
+  if (emails.some(e => dailyDue(settings, e, now) || ruleOf(settings, e).cd !== false)) d.openComments = (await db.collection('comments').where('status', 'in', OPEN_ST).get()).docs.map(x => ({ id: x.id, ...x.data() }));
 
   const plans = plan(d, emails, now);
   const idOf = k => crypto.createHash('sha1').update(k).digest('hex');
